@@ -1,0 +1,103 @@
+// Teste de ponta a ponta. Uso: python3 -m http.server 8103 (na raiz) e depois: node testes/e2e.js [url]
+// Aceita também o arquivo único: node testes/e2e.js file:///.../dist/tp-138kv-offline.html
+const { chromium } = require('playwright');
+const URL0 = process.argv[2] || 'http://localhost:8103/index.html', ARQ = URL0.startsWith('file:');
+const PARTE = process.argv[3]; // opcional: 0, 1, 2 (tamanho de tela) ou extra, para rodar em paralelo
+const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+const TELAS = [[1440, 900], [768, 1024], [390, 844]];
+let ok = 0; const falhas = [];
+const certo = (c, m) => { if (c) ok++; else { falhas.push(m); console.log('FALHA', m); } };
+
+async function abrir(b, w, h, hash = 'inicio', init) {
+  const p = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce', hasTouch: w < 900 });
+  p.msgs = []; p.rede = []; p.setDefaultTimeout(60000);
+  p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver Message/.test(m.text())) p.msgs.push(m.text()); });
+  p.on('pageerror', (e) => p.msgs.push(String(e)));
+  p.on('request', (r) => { const u = r.url(); if (!/^(data|blob):/.test(u) && !(ARQ ? u.startsWith('file:') : u.startsWith(new URL(URL0).origin))) p.rede.push(u); });
+  if (init) await p.addInitScript(init);
+  await p.goto(`${URL0}#${hash}`); await p.waitForFunction(() => document.body.matches('.pronto,.sem3d'), null, { timeout: 120000 });
+  return p;
+}
+const k = (p, id) => p.locator(`#painel [data-k="${id}"]`).click();
+const nav = async (p, id) => { if (process.env.PASSO) console.log(new Date().toISOString().slice(14, 19), id); await p.locator(`#nav-${id}`).click(); await p.waitForFunction((x) => document.body.dataset.area === x, id); };
+const estado = (p) => p.evaluate(() => tp.palco.cena.estado());
+async function layout(p, onde) {
+  const r = await p.evaluate(() => { const c = document.getElementById('corpo'), pn = document.getElementById('painel').getBoundingClientRect(), t = document.getElementById('topo').offsetHeight, lado = pn.left > 40;
+    const peq = [...document.querySelectorAll('button:not(.cena-rotulo),#nav a,.caixinha')].filter((b) => b.offsetParent && !b.disabled).filter((b) => { const q = b.getBoundingClientRect(); return b.id !== 'alca' && (q.height < 43.5 || q.width < 40); }).map((b) => b.dataset.k || b.id || b.textContent);
+    return { pag: document.documentElement.scrollWidth - innerWidth, corpo: c.scrollWidth - c.clientWidth, vis: lado ? pn.left / innerWidth : (pn.top - t) / (innerHeight - t), peq }; });
+  certo(r.pag <= 0 && r.corpo <= 0, `${onde}: rolagem horizontal ${r.pag}/${r.corpo}`); certo(r.vis >= 0.45, `${onde}: 3D com ${r.vis.toFixed(2)}`); certo(!r.peq.length, `${onde}: alvo pequeno ${r.peq}`);
+}
+
+async function percorrer(b, w, h) {
+  const t = `${w}x${h}`, p = await abrir(b, w, h);
+  await layout(p, `${t} início`); certo(await p.locator('h1').innerText() === 'TP 138 kV em 3D', `${t} título`);
+  // peças
+  await nav(p, 'pecas'); const ids = await p.locator('[data-k^="peca-"]').evaluateAll((l) => l.map((x) => x.dataset.k)); certo(ids.length === 18, `${t} 18 peças, veio ${ids.length}`);
+  for (const id of ids) { await k(p, id); const e = await estado(p); certo(e.selecionado === id.slice(5), `${t} ${id} selecionou ${e.selecionado}`); await layout(p, `${t} ${id}`); await k(p, 'volta'); }
+  await k(p, ids[0]); await k(p, 'prox'); certo((await estado(p)).selecionado === ids[1].slice(5), `${t} próxima peça`); await k(p, 'volta');
+  await k(p, 'aba-externas'); const fora = await p.locator('[data-k^="peca-"]').count(); certo(fora > 0 && fora < 18, `${t} filtro por fora: ${fora}`);
+  for (const v of ['corte', 'raiox', 'externa']) { await p.locator(`[data-v=${v}]`).click(); certo((await estado(p)).vista === v, `${t} vista ${v}`); }
+  await p.locator('[data-b=separar]').click(); certo((await estado(p)).explosao === 1, `${t} separar`); await p.locator('[data-b=separar]').click(); certo((await estado(p)).explosao === 0, `${t} montar`);
+  await p.locator('[data-b=caixa]').click(); certo((await estado(p)).selecionado === 'bornes', `${t} abrir caixa`);
+  // como funciona
+  await nav(p, 'funciona'); for (let i = 0; i < 7; i++) { await k(p, `passo-${i}`); await layout(p, `${t} passo ${i + 1}`); }
+  await k(p, 'aba-lab'); await layout(p, `${t} laboratório`); const txt = () => p.locator('#corpo').innerText(); let x = await txt(); certo(x.includes('66,4 V') && x.includes('113,8 V') && x.includes('79.674'), `${t} leituras nominais`);
+  await p.locator('[data-k=kv]').fill('0'); x = await txt(); certo(!x.includes('66,4 V') && (await estado(p)).tensao === 0, `${t} tensão zero`); await p.locator('[data-k=va]').fill('75');
+  await k(p, 'aba-tc'); await layout(p, `${t} TP x TC`); await k(p, 'aba-riscos'); await k(p, 'curto'); certo((await txt()).includes('Bobinas aquecendo'), `${t} curto`); await p.locator('[data-k=volts]').fill('66'); await layout(p, `${t} riscos`);
+  // subestação
+  await nav(p, 'subestacao'); await p.waitForFunction(() => tp.palco.cena.estado().manobra, null, { timeout: 90000 });
+  for (let i = 0; i < 8; i++) await k(p, `sinal-${i}`); await layout(p, `${t} sinal`);
+  await k(p, 'aba-equip'); const eqs = await p.locator('[data-k^="eq-"]').evaluateAll((l) => l.map((q) => q.dataset.k)); certo(eqs.length === 11, `${t} equipamentos ${eqs.length}`);
+  for (const id of eqs) { await k(p, id); certo((await estado(p)).selecionado === id.slice(3), `${t} ${id}`); await k(p, 'volta'); }
+  await k(p, 'aba-manobra'); const m = async () => (await estado(p)).manobra;
+  await k(p, 'ch-s891'); certo((await txt()).includes('89-\u20601 manobrada com o 52-\u20601 fechado'), `${t} aviso 89-1 com carga`); let e = await m(); certo(e.energizado.linha && !e.energizado.aposSeccionadora && e.tpEnergizado, `${t} TP segue energizado com a 89-1 aberta`);
+  await k(p, 'ch-t891'); certo((await txt()).includes('Conflito: seccionadora remota'), `${t} aviso de conflito`); certo((await m()).conflito, `${t} conflito na cena`); await layout(p, `${t} manobra`);
+  await k(p, 'ch-t891'); await k(p, 'ch-d52'); await k(p, 'ch-cRemota'); await k(p, 'ch-t891'); certo((await txt()).includes('Chaves na posição'), `${t} posição do procedimento`); e = await m(); certo(!e.tpEnergizado && !e.conflito, `${t} TP desligado`);
+  await k(p, 'normal'); certo((await m()).tpEnergizado, `${t} voltar ao normal`);
+  await k(p, 'aba-desligar'); for (const [n, id] of ['umidade', 'mt', 'd52', 's891', 'cRemota', 'teste', 't891', 'terra', 'carcaca'].entries()) {
+    const er = await p.locator(`[data-k^="et-"]:not([data-k="et-${id}"])`).first().getAttribute('data-k'); await k(p, er); certo((await txt()).includes('Ainda não'), `${t} etapa ${n + 1} recusa a errada`); await k(p, `et-${id}`); }
+  certo((await txt()).includes('Condições cumpridas'), `${t} exercício completo`); e = await m(); certo(e.t891 && !e.cRemota && !e.s891 && !e.d52, `${t} chaves no fim do exercício`);
+  // manutenção
+  await nav(p, 'manutencao'); let total = 0; for (const id of ['P1', 'P2', 'P3', 'P4', 'P5', 'P6']) {
+    await k(p, `proc-${id}`); const n = await p.locator('[data-k^="tx-"]').count(); total += n; for (let i = 0; i < n; i++) await k(p, `tx-${i}`); await layout(p, `${t} ${id}`);
+    await p.locator('.caixinha').first().click(); certo(await p.locator('.tarefa.feita').count() === 1, `${t} ${id} marcar`); await k(p, 'aba-prep'); certo(/EPI/.test(await txt()), `${t} ${id} preparação`); await layout(p, `${t} ${id} preparação`); await k(p, 'volta'); }
+  certo(total === 44, `${t} 44 passos, veio ${total}`); x = await txt(); certo(['14,7 Nm', '47 Nm', '15 Nm'].every((q) => x.includes(q)), `${t} torques`);
+  // placa
+  await nav(p, 'placa'); const np = await p.locator('[data-k^="placa-"]').count(); certo(np === 24, `${t} placa ${np}`); for (let i = 0; i < np; i++) await k(p, `placa-${i}`); await layout(p, `${t} placa`);
+  // quiz: erra as duas primeiras, acerta o resto
+  await nav(p, 'quiz'); for (let i = 0; i < 15; i++) {
+    const certaN = GABARITO[i]; await k(p, `op-${i < 2 ? (certaN + 1) % 4 : certaN}`); const v = p.locator('[data-k=ver3d]'); if (await v.count()) { await v.click(); certo(!!(await estado(p)).selecionado, `${t} quiz ${i + 1} peça no 3D`); } if (i === 0) await layout(p, `${t} quiz`); await k(p, 'prox'); }
+  certo((await txt()).replace(/\s+/g, ' ').includes('13 de 15'), `${t} placar`); certo(await p.locator('[data-k^="rev-"]').count() === 2, `${t} revisão`); await k(p, 'zerar');
+  // consulta
+  await nav(p, 'consulta'); for (const a of await p.locator('#abas button').evaluateAll((l) => l.map((q) => q.dataset.k))) { await k(p, a); await layout(p, `${t} consulta ${a}`); }
+  x = await txt(); await k(p, 'aba-glossario'); await p.locator('[data-k=busca]').fill('torque'); await k(p, 'aba-fontes'); const nf = await txt(); certo(nf.includes('não verificado na íntegra'), `${t} rótulo das fontes`);
+  // sem painel lateral: folha recolhe e volta
+  if (w < 900) { await p.locator('#alca').click(); certo(await p.locator('#painel').getAttribute('data-altura') === 'recolhida', `${t} recolher`); await p.locator('#alca').click();
+    const bx = await p.locator('#cabeca').boundingBox(); await p.mouse.move(bx.x + 200, bx.y + 30); await p.mouse.down(); await p.mouse.move(bx.x + 200, bx.y - 150, { steps: 6 }); await p.waitForTimeout(400); await p.mouse.up(); certo(await p.locator('#painel').getAttribute('data-altura') === 'alta', `${t} arrastar para cima`); }
+  certo(!p.msgs.length, `${t} console: ${p.msgs.slice(0, 3)}`); certo(!p.rede.length, `${t} rede externa: ${p.rede}`); await p.close(); console.log(t, 'concluído');
+}
+
+let GABARITO;
+(async () => {
+  const fs = require('fs'), path = require('path'); const { QUIZ } = await import(`data:text/javascript,${encodeURIComponent(fs.readFileSync(path.join(__dirname, '../js/dados/quiz.js'), 'utf8'))}`); GABARITO = QUIZ.map((q) => q.correta);
+  const b = await chromium.launch({ args: ARGS });
+  for (const [n, [w, h]] of TELAS.entries()) if (!PARTE || PARTE === String(n)) await percorrer(b, w, h);
+  if (!PARTE || PARTE === 'extra') {
+  { // teclado, histórico, clique no próprio modelo
+    const p = await abrir(b, 1440, 900); await p.keyboard.press('Tab'); certo(await p.evaluate(() => document.activeElement.id === 'pular'), 'pular é o primeiro foco');
+    await p.locator('#nav-pecas').focus(); await p.keyboard.press('Enter'); await p.waitForFunction(() => document.body.dataset.area === 'pecas'); await p.goBack(); await p.waitForFunction(() => document.body.dataset.area === 'inicio'); certo(true, 'voltar');
+    await p.locator('#cena').focus(); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('+'); await p.waitForTimeout(800);
+    await p.locator('#nav-pecas').click(); await p.waitForTimeout(2500); await p.locator('.cena-rotulo[aria-label^="5 "]').click(); certo((await estado(p)).selecionado === 'isolador', 'rótulo no 3D abre a peça'); await k(p, 'volta');
+    await p.waitForTimeout(2500); await p.mouse.click(505, 360); certo((await estado(p)).selecionado === 'isolador', `clique no modelo abriu ${(await estado(p)).selecionado}`);
+    if (!ARQ) { // cada fase com condutor próprio e cada TP só na sua fase
+      const d = await p.evaluate(async () => { const T = await import('three'), { criarPatio } = await import(new URL('js/cena/ambiente.js', location.href)), { criarSubestacao } = await import(new URL('js/cena/subestacao.js', location.href));
+        const s = criarSubestacao(criarPatio(new T.WebGLRenderer())), F = { A: [], B: [], C: [] }, S2 = { A: [], B: [], C: [] }; for (const it of s.fluxo.itens) if (it.extra.fase) (it.camada === 'SEC' ? S2 : F)[it.extra.fase].push(...it.curva.getSpacedPoints(80));
+        const min = (a, c) => Math.min(...a.map((x) => Math.min(...c.map((y) => x.distanceTo(y))))); return { AB: min(F.A, F.B), BC: min(F.B, F.C), AC: min(F.A, F.C), n: F.A.length, own: ['A', 'B', 'C'].map((f, i) => Math.abs(S2[f][0].z - [-3, 0, 3][i])), ptp: ['A', 'B', 'C'].map((f, i) => Math.min(...F[f].map((q) => Math.hypot(q.z - [-3, 0, 3][i])))) }; });
+      console.log('distância mínima entre condutores (m)', JSON.stringify(d)); certo(d.AB > 0.8 && d.BC > 0.8 && d.AC > 0.8, 'fases separadas'); certo(d.own.every((q) => q < 0.05) && d.ptp.every((q) => q < 0.05), 'cada TP na sua fase'); }
+    certo(!p.msgs.length, `teclado, console: ${p.msgs}`); await p.close(); }
+  { // sem WebGL: aviso e texto utilizável
+    const p = await abrir(b, 390, 844, 'inicio', () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; });
+    certo(await p.locator('.aviso3d').isVisible(), 'aviso sem WebGL'); for (const a of ['pecas', 'funciona', 'subestacao', 'manutencao', 'placa', 'quiz', 'consulta']) { await nav(p, a); certo((await p.locator('#corpo').innerText()).length > 80, `sem WebGL ${a}`); } await nav(p, 'manutencao'); await k(p, 'proc-P3'); await k(p, 'tx-6'); certo(!p.msgs.length, `sem WebGL console: ${p.msgs}`); await p.close(); }
+  }
+  await b.close(); console.log(`${ok} verificações certas, ${falhas.length} falhas`); process.exit(falhas.length ? 1 : 0);
+})();

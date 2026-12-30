@@ -1,0 +1,45 @@
+/* Direção: "folha de oficina" — papel claro, tinta marrom, porcelana como cor de ação.
+   Ver docs/DIRECAO-DE-ARTE.md. Contrastes conferidos (WCAG AA) sobre --fundo e --superficie. */
+:root {
+  color-scheme: light;
+  /* superfícies */
+  --fundo: #f3efe6;            /* papel */
+  --superficie: #fffdf8;       /* folha limpa */
+  --superficie-2: #e9e2d4;     /* papel kraft claro */
+  --linha: #d3c9b6;
+  --linha-forte: #857865;      /* bordas de controle, 3:1 */
+  /* tinta */
+  --tinta: #2b211a;
+  --tinta-2: #5a4c3f;
+  --tinta-inversa: #fffdf8;
+  /* ação: porcelana */
+  --acao: #7a2a1a;
+  --acao-forte: #5c1c10;
+  --acao-suave: #f3dfd3;
+  /* seleção: mesma cor do destaque no 3D */
+  --selecao: #00667a;
+  --selecao-suave: #d8ebee;
+  /* materiais (amostras e legendas; não usar como texto) */
+  --porcelana: #5e1d12; --aluminio: #b9b9b3; --cobre: #b8692e; --papel-isolante: #e2cd9b; --oleo: #d98e1f; --aco-silicio: #9fb0bd; --brita: #a7a39a; --ceu: #a9c8da;
+  /* camadas do fluxo: texto (AA) e traço (igual ao 3D) */
+  --primario: #b02d0c;   --primario-traco: #e0401a;
+  --magnetico: #2350ba;  --magnetico-traco: #2b5fd9;
+  --secundario: #0a6b3b; --secundario-traco: #0f9d58;
+  --terra: #2a7330;
+  /* avisos */
+  --perigo: #a81d12; --perigo-suave: #fbe3dc;
+  --atencao: #7a5200; --atencao-suave: #fbeecb; --atencao-faixa: #f4c20d;
+  --seguro: #1b6b3a;  --seguro-suave: #dff0e2;
+  /* tipografia: só fontes do sistema */
+  --fonte-titulo: "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", "Liberation Sans Narrow", "Noto Sans", Arial, sans-serif;
+  --fonte-texto: "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --fonte-mono: ui-monospace, "Cascadia Mono", "Roboto Mono", "DejaVu Sans Mono", Consolas, monospace;
+  --t-1: 0.8125rem; --t0: 1rem; --t1: 1.125rem; --t2: 1.375rem; --t3: 1.75rem; --t4: clamp(1.9rem, 1.4rem + 2.2vw, 2.75rem);
+  --entrelinha: 1.5; --entrelinha-titulo: 1.12; --medida: 62ch;
+  /* espaço e forma */
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px; --e7: 48px;
+  --raio: 8px; --raio-p: 5px; --toque: 44px;
+  --sombra: 0 1px 2px rgb(43 33 26 / .14), 0 6px 20px rgb(43 33 26 / .12);
+  --rapido: 140ms; --medio: 260ms; --curva: cubic-bezier(.2, .7, .2, 1);
+}
+@media (prefers-reduced-motion: reduce) { :root { --rapido: 0ms; --medio: 0ms; } }
