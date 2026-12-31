@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>TP 138 kV em 3D</title>
+<title>Equipamentos em 3D</title>
 <meta name="claude:search" content="Sistema de estudo em 3D do transformador de potencial indutivo de 138 kV. Mostra as 15 peças por fora, em corte e separadas, o caminho da energia, um laboratório com as relações 1200:1 e 700:1 e o TP em uma subestação com chaves operáveis. Traz o passo a passo dos seis procedimentos de manutenção, a placa explicada, glossário e quiz para a equipe de campo.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3efe6">
@@ -12,14 +12,17 @@
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
 <body>
-<a id="pular" href="#painel">Ir para o conteúdo</a>
+<a id="pular" href="#equipamentos">Ir para o conteúdo</a>
 <header id="topo">
-  <a class="marca" href="#inicio" aria-label="TP 138 kV, início">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="5.5"/><circle cx="12" cy="15.5" r="5.5"/></svg><span>TP 138 kV</span>
+  <a id="todos" href="#equipamentos" aria-label="Todos os equipamentos" hidden><svg viewBox="0 0 24 24" class="icone" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Equipamentos</span></a>
+  <a class="marca" id="marca" href="#equipamentos" aria-label="Equipamentos em 3D, início">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="5.5"/><circle cx="12" cy="15.5" r="5.5"/></svg><span id="marca-texto">Equipamentos em 3D</span>
   </a>
-  <nav id="nav" aria-label="Áreas"></nav>
+  <nav id="nav" aria-label="Áreas" hidden></nav>
 </header>
 <main>
+  <section id="equipamentos" aria-labelledby="eqs-titulo"></section>
+  <div id="modelo" hidden>
   <section id="palco" aria-label="Modelo 3D">
     <div id="cena" tabindex="0" role="group" aria-label="Modelo 3D. Setas giram, mais e menos aproximam, zero centraliza."></div>
     <p id="carregando" role="status">Montando o modelo</p>
@@ -37,6 +40,7 @@
     <div id="corpo" tabindex="0" role="group" aria-labelledby="titulo"></div>
     <div id="rodape"></div>
   </section>
+  </div>
 </main>
 <div id="voz" class="sr" aria-live="polite"></div>
 <noscript><p style="padding:16px">Este sistema precisa de JavaScript ligado no navegador.</p></noscript>

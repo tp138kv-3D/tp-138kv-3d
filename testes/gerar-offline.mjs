@@ -14,7 +14,8 @@ const locais = { name: 'locais', setup(b) {
   b.onResolve({ filter: /^three\/addons\// }, (a) => ({ path: path.join(raiz, 'vendor/addons', a.path.slice(13)) }));
 } };
 const r = await build({ entryPoints: [path.join(raiz, 'js/app.js')], bundle: true, format: 'iife', minify: true, target: 'es2020', charset: 'utf8', legalComments: 'inline', write: false, plugins: [locais] });
-const js = r.outputFiles[0].text.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
+// as imagens vão embutidas no próprio arquivo
+const js = r.outputFiles[0].text.replace(/img\/[\w-]+\.jpg/g, (f) => `data:image/jpeg;base64,${fs.readFileSync(path.join(raiz, f), 'base64')}`).replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
 const css = `${ler('css/tokens.css')}\n${ler('css/app.css')}`.replace(/<\/(style)/gi, '<\\/$1');
 
 let html = ler('index.html');

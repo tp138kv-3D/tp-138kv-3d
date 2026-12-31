@@ -2,7 +2,7 @@
 // Aceita também o arquivo único: node testes/e2e.js file:///.../dist/tp-138kv-offline.html
 const { chromium } = require('playwright');
 const URL0 = process.argv[2] || 'http://localhost:8103/index.html', ARQ = URL0.startsWith('file:');
-const PARTE = process.argv[3]; // opcional: 0, 1, 2 (tamanho de tela) ou extra, para rodar em paralelo
+const PARTE = process.argv[3]; // opcional: 0, 1, 2 (tamanho de tela), equip (tela de início) ou extra, para rodar em paralelo
 const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 const TELAS = [[1440, 900], [768, 1024], [390, 844]];
 let ok = 0; const falhas = [];
@@ -30,7 +30,7 @@ async function layout(p, onde) {
 
 async function percorrer(b, w, h) {
   const t = `${w}x${h}`, p = await abrir(b, w, h);
-  await layout(p, `${t} início`); certo(await p.locator('h1').innerText() === 'TP 138 kV em 3D', `${t} título`);
+  await layout(p, `${t} início`); certo(await p.locator('#titulo').innerText() === 'TP 138 kV em 3D', `${t} título`);
   // peças
   await nav(p, 'pecas'); const ids = await p.locator('[data-k^="peca-"]').evaluateAll((l) => l.map((x) => x.dataset.k)); certo(ids.length === 18, `${t} 18 peças, veio ${ids.length}`);
   for (const id of ids) { await k(p, id); const e = await estado(p); certo(e.selecionado === id.slice(5), `${t} ${id} selecionou ${e.selecionado}`); await layout(p, `${t} ${id}`); await k(p, 'volta'); }
@@ -82,6 +82,17 @@ let GABARITO;
   const fs = require('fs'), path = require('path'); const { QUIZ } = await import(`data:text/javascript,${encodeURIComponent(fs.readFileSync(path.join(__dirname, '../js/dados/quiz.js'), 'utf8'))}`); GABARITO = QUIZ.map((q) => q.correta);
   const b = await chromium.launch({ args: ARGS });
   for (const [n, [w, h]] of TELAS.entries()) if (!PARTE || PARTE === String(n)) await percorrer(b, w, h);
+  if (!PARTE || PARTE === 'equip') for (const [w, h] of [...TELAS, [844, 390]]) { // tela de início: escolha do equipamento, ida e volta
+    const t = `equipamentos ${w}x${h}`, p = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }), msgs = []; p.setDefaultTimeout(60000);
+    p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver Message/.test(m.text())) msgs.push(m.text()); }); p.on('pageerror', (e) => msgs.push(String(e)));
+    await p.goto(URL0); await p.locator('[data-eq=tp-138]').waitFor(); certo(!(await p.locator('canvas').count()) && !(await p.locator('#modelo').isVisible()), `${t}: abre sem o 3D`);
+    certo(await p.locator('.eq-cartao img').evaluate(async (i) => { await i.decode(); return i.naturalWidth > 0; }), `${t}: imagem`);
+    certo(await p.evaluate(() => { const e = document.getElementById('equipamentos'); return e.scrollWidth <= e.clientWidth && document.documentElement.scrollWidth <= innerWidth; }), `${t}: rolagem horizontal`);
+    await p.locator('[data-eq=tp-138]').click(); await p.waitForFunction(() => document.body.matches('.pronto'), null, { timeout: 120000 }); certo(await p.locator('#titulo').innerText() === 'TP 138 kV em 3D' && !(await p.locator('#equipamentos').isVisible()), `${t}: abre o TP`);
+    await k(p, 'volta'); await p.locator('[data-eq=tp-138]').waitFor(); certo(!(await p.locator('#nav').isVisible()), `${t}: volta pelo painel`);
+    await p.goBack(); await p.locator('#painel').waitFor(); await p.locator('#nav-pecas').click(); await p.waitForFunction(() => document.body.dataset.area === 'pecas'); await p.locator('#todos').click(); await p.locator('[data-eq=tp-138]').waitFor(); certo(true, `${t}: volta pelo topo`);
+    await p.goBack(); await p.waitForFunction(() => document.body.dataset.area === 'pecas'); await k(p, 'peca-isolador'); certo((await estado(p)).selecionado === 'isolador', `${t}: 3D segue funcionando depois da volta`); await layout(p, t);
+    certo(!msgs.length, `${t} console: ${msgs}`); await p.close(); console.log(t, 'concluído'); }
   if (!PARTE || PARTE === 'extra') {
   { // teclado, histórico, clique no próprio modelo
     const p = await abrir(b, 1440, 900); await p.keyboard.press('Tab'); certo(await p.evaluate(() => document.activeElement.id === 'pular'), 'pular é o primeiro foco');

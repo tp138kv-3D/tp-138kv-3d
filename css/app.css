@@ -23,6 +23,24 @@ button { cursor: pointer; touch-action: manipulation; }
 #nav a[aria-current] { color: var(--acao); box-shadow: inset 0 -3px 0 0 var(--acao); }
 #nav a:focus-visible { outline-offset: -3px; }
 
+#todos { display: flex; align-items: center; gap: 8px; min-width: 48px; padding: 0 14px; border-right: 1px solid var(--linha); color: var(--selecao); text-decoration: none; font-weight: 600; font-size: .9375rem; }
+#todos:hover { background: var(--superficie-2); } #todos:focus-visible { outline-offset: -3px; }
+
+/* tela de início: escolha do equipamento */
+#equipamentos { position: absolute; inset: 0; overflow: hidden auto; }
+.eqs { max-width: 1080px; margin: 0 auto; padding: clamp(20px, 5vh, 56px) 16px calc(24px + env(safe-area-inset-bottom)); }
+.eqs h1 { margin: 0 0 6px; font: 700 var(--t4)/var(--entrelinha-titulo) var(--fonte-titulo); text-wrap: balance; } .eqs h1:focus { outline: none; }
+.eqs-guia { margin: 0 0 24px; font-size: var(--t1); color: var(--tinta-2); }
+.eqs-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 20px; list-style: none; margin: 0; padding: 0; }
+.eqs-grade li { display: flex; }
+.eq-cartao { display: flex; flex-direction: column; width: 100%; overflow: hidden; border: 1px solid var(--linha-forte); border-radius: var(--raio); background: var(--superficie); color: inherit; text-decoration: none; transition: border-color var(--rapido), box-shadow var(--rapido); }
+.eq-cartao:hover { border-color: var(--acao); box-shadow: var(--sombra); }
+.eq-cartao img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.eq-texto { display: flex; flex-direction: column; flex: 1; padding: 14px 16px 6px; } .eq-texto strong { font: 700 var(--t2)/1.2 var(--fonte-titulo); } .eq-tipo { font-weight: 600; } .eq-texto small { margin-top: 4px; font-size: .9375rem; color: var(--tinta-2); }
+.eq-abrir { display: flex; align-items: center; gap: 4px; min-height: var(--toque); margin-top: auto; color: var(--acao); font-weight: 700; }
+.eqs-grade .eq-vago { flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 120px; padding: 16px; border: 1.5px dashed var(--linha-forte); border-radius: var(--raio); color: var(--tinta-2); text-align: center; }
+.eqs-aviso { margin: 24px 0 0; font-size: .875rem; color: var(--tinta-2); }
+
 /* palco */
 main { position: absolute; inset: 52px 0 0; }
 #palco, #cena { position: absolute; inset: 0; }
@@ -170,8 +188,10 @@ figure { margin: 14px 0; } figcaption { font-size: var(--t-1); color: var(--tint
   #nav { justify-content: center; } .marca { padding: 0 8px 0 18px; } #nav a { padding: 0 15px; font-size: 1rem; }
 }
 @media (min-width: 1240px) { .tecla span { display: inline; } .seg button { padding: 0 14px; } #topo::after { content: ""; width: 130px; } }
-@media (min-width: 900px) and (max-width: 1060px) { #nav a { padding: 0 9px; font-size: .9375rem; } .marca span { display: none; } }
-@media (max-height: 560px) and (orientation: landscape) { #painel { left: auto; right: 8px; top: 8px; bottom: 8px; width: 330px; } #rodape .botao { padding: 8px 10px; } #painel { --p: 14px; } #barra { bottom: 8px; } #corpo { padding-top: 10px; } .marca span { display: none; } }
-@media (max-width: 599px) { .tecla[data-b=girar] { display: none; } .seg button { padding: 0 9px; } .marca span { display: none; } .marca { padding: 0 4px 0 12px; } }
+@media (min-width: 900px) and (max-width: 1239px) { #todos span { display: none; } }
+@media (min-width: 900px) and (max-width: 1060px) { #nav a { padding: 0 9px; font-size: .9375rem; } body:not([data-tela=equipamentos]) .marca span { display: none; } }
+@media (max-height: 560px) and (orientation: landscape) { #painel { left: auto; right: 8px; top: 8px; bottom: 8px; width: 330px; } #rodape .botao { padding: 8px 10px; } #painel { --p: 14px; } #barra { bottom: 8px; } #corpo { padding-top: 10px; } .eq-cartao { flex-direction: row; } .eq-cartao img { width: 45%; } body:not([data-tela=equipamentos]) .marca span, #todos span { display: none; } }
+@media (max-width: 899px) { #todos span, body:not([data-tela=equipamentos]) .marca { display: none; } }
+@media (max-width: 599px) { .tecla[data-b=girar] { display: none; } .seg button { padding: 0 9px; } .eqs-grade { gap: 14px; } }
 @media (forced-colors: active) { .seg [aria-pressed=true], .tecla[aria-pressed=true], .chave.on i { forced-color-adjust: none; } }
 @media (max-width: 380px) { .seg button, .tecla { min-width: 40px; padding: 0 6px; font-size: .8125rem; } #barra { padding: 0 4px; } }

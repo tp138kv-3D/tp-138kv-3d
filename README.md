@@ -2,6 +2,8 @@
 
 Sistema de estudo em 3D do Transformador de Potencial Indutivo (TPI) de 138 kV, para equipes de campo que estão aprendendo.
 
+A tela de início mostra os equipamentos disponíveis. Hoje há um, o TP 138 kV; outros virão.
+
 - **Peças:** as 15 peças por fora, em corte, em raio-x e separadas
 - **Como funciona:** passo a passo animado e laboratório de tensão (1200:1 e 700:1)
 - **Na subestação:** caminho do sinal, equipamentos e chaves operáveis

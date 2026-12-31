@@ -8,7 +8,7 @@ export default (ctx) => ({
   entrar() { ctx.palco.mostrar({ rotacao: true }); },
   aoClicar(id) { if (!id) return; ctx.areas.pecas.abrir(id); ctx.ir('pecas'); },
   tela: () => ({
-    titulo: 'TP 138 kV em 3D',
+    titulo: 'TP 138 kV em 3D', volta: { t: 'Equipamentos', f: () => { location.hash = 'equipamentos'; } },
     corpo: [
       h('p', { class: 'abre' }, RESUMO.emUmaFrase),
       h('div', { class: 'conversao', role: 'img', 'aria-label': 'Na linha, 79.674 volts entre fase e terra. No borne, 66,4 volts. Relação 1200 para 1.' },

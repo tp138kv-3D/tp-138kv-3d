@@ -219,7 +219,7 @@ export function criarCena(container, { aoClicar = () => {}, aoPassar = () => {},
   let ant = performance.now(), fps = 60, janela = 0, quadros = 0, raf = 0;
   function passo(agora) {
     raf = requestAnimationFrame(passo);
-    const real = (agora - ant) / 1000; ant = agora; if (!vivo || document.hidden) return;
+    const real = (agora - ant) / 1000; ant = agora; if (!vivo || document.hidden || !container.clientWidth) return; // parado também na tela de equipamentos
     const dt = Math.min(0.06, real);
     let anda = false;
     // valores animados

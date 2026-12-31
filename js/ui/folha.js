@@ -9,6 +9,7 @@ export function criarFolha({ painel, palco, barra }) {
   const aplicar = (px) => raiz.style.setProperty('--folha', `${Math.round(px)}px`);
   const selo = document.getElementById('selo'), livre = () => (selo.hidden ? 8 : selo.offsetHeight + 16);
   function medir() {
+    if (!painel.offsetParent) return; // na tela de equipamentos o painel está oculto
     const l = lateral.matches, bh = barra.hidden ? 0 : barra.offsetHeight + 10;
     if (l) { const r = painel.getBoundingClientRect(); palco.margens({ top: livre(), left: 0, right: window.innerWidth - r.left, bottom: bh }); }
     else if (estado !== 'alta') palco.margens({ top: livre(), left: 0, right: 0, bottom: alt(estado) + bh }); // na alta o 3D fica como estava
