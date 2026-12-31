@@ -1,7 +1,7 @@
 import { h, s, icone, I, passos, nota } from './dom.js';
 import { EQUIPAMENTOS, SINAL } from '../dados/subestacao.js';
 import { DESENERGIZACAO, CONDICOES_DESLIGADO } from '../dados/procedimentos.js';
-import { MANOBRA_NORMAL } from './palco.js';
+import { MANOBRA_NORMAL } from './modelo-tp.js';
 import { trechos, avisos, estadoTP } from './logica.js';
 
 const CHAVES = [['cRemota', 'Remota', 'Na outra subestação', 'remota', 'a'], ['s891', '89-1', 'Seccionadora do vão', 'seccionadora', 'a'], ['d52', '52-1', 'Disjuntor', 'disjuntor', 'o'], ['t891', '89-1T', 'Lâmina de terra', '89-1t', 'a']];

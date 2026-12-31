@@ -1,16 +1,18 @@
 import { h, icone, I, nota, memoria } from './dom.js';
 import { QUIZ } from '../dados/quiz.js';
 
-const INTERNAS = new Set(['fole', 'oleo', 'tubo-primario', 'isolacao-papel', 'bobinas', 'nucleo']);
+/** o = { QUIZ, INTERNAS, caixaPeca, chave (memória) } */
+export const criarQuiz = ({ QUIZ, INTERNAS, caixaPeca, chave }) => {
+const BOM = Math.round(QUIZ.length * 0.73);
 const valido = (r) => Array.isArray(r) && r.length <= QUIZ.length && r.every((x) => Number.isInteger(x) && x >= 0 && x < 4);
-export default (ctx) => {
-  let resp = memoria.ler('quiz', []); if (!valido(resp)) resp = [];
+return (ctx) => {
+  let resp = memoria.ler(chave, []); if (!valido(resp)) resp = [];
   let i = Math.min(resp.length, QUIZ.length); // i === QUIZ.length: resultado
   const certas = () => resp.filter((r, k) => r === QUIZ[k].correta).length;
-  const verPeca = (id) => ctx.palco.mostrar({ foco: id, vista: INTERNAS.has(id) ? 'corte' : 'externa', caixa: id === 'bornes', rotulos: true });
-  const responder = (k) => { if (resp.length > i) return; resp.push(k); memoria.gravar('quiz', resp); ctx.atualizar(); const q = QUIZ[i]; ctx.dizer(`${k === q.correta ? 'Certo.' : 'Errado.'} ${q.explicacao}`); const n = document.querySelector('.nota.explica'); if (n) n.scrollIntoView({ block: 'nearest' }); };
+  const verPeca = (id) => ctx.palco.mostrar({ foco: id, vista: INTERNAS.has(id) ? 'corte' : 'externa', caixa: id === caixaPeca, rotulos: true });
+  const responder = (k) => { if (resp.length > i) return; resp.push(k); memoria.gravar(chave, resp); ctx.atualizar(); const q = QUIZ[i]; ctx.dizer(`${k === q.correta ? 'Certo.' : 'Errado.'} ${q.explicacao}`); const n = document.querySelector('.nota.explica'); if (n) n.scrollIntoView({ block: 'nearest' }); };
   const ir = (k) => { i = k; ctx.atualizar({ topo: true }); ctx.palco.mostrar({}); };
-  const zerar = () => { resp = []; memoria.gravar('quiz', resp); ir(0); };
+  const zerar = () => { resp = []; memoria.gravar(chave, resp); ir(0); };
   return {
     barra: { separar: false, caixa: false }, entrar() { ctx.palco.mostrar({}); }, aoClicar(id) { if (id) ctx.palco.ajustar({ sel: id }); },
     tela() {
@@ -18,7 +20,7 @@ export default (ctx) => {
       if (i >= QUIZ.length) {
         const c = certas(), er = QUIZ.map((q, k) => [q, k]).filter(([q, k]) => resp[k] !== q.correta);
         return { titulo: 'Resultado', chave: 'fim', voz: `${c} de ${QUIZ.length} acertos`, corpo: [h('p', { class: 'resultado' }, h('b', {}, c), ` de ${QUIZ.length}`),
-          h('p', { class: 'abre' }, c === QUIZ.length ? 'Tudo certo. Agora leve o conhecimento para o pátio.' : c >= 11 ? 'Bom resultado. Reveja os pontos abaixo.' : 'Volte às peças e ao passo a passo, depois tente de novo.'),
+          h('p', { class: 'abre' }, c === QUIZ.length ? 'Tudo certo. Agora leve o conhecimento para o pátio.' : c >= BOM ? 'Bom resultado. Reveja os pontos abaixo.' : 'Volte às peças e ao passo a passo, depois tente de novo.'),
           er.length > 0 && [h('h2', {}, 'Para rever'), h('ul', { class: 'lista' }, er.map(([q, k]) => h('li', {}, h('button', { class: 'item', 'data-k': `rev-${k}`, onclick: () => ir(k) }, h('b', { class: 'n' }, k + 1), h('span', {}, h('strong', {}, q.pergunta), h('small', {}, q.opcoes[q.correta])), icone(I.vai)))))],
           h('button', { class: 'botao cheio largo', 'data-k': 'zerar', onclick: zerar }, 'Fazer de novo')] };
       }
@@ -32,3 +34,5 @@ export default (ctx) => {
     },
   };
 };
+};
+export default criarQuiz({ QUIZ, INTERNAS: new Set(['fole', 'oleo', 'tubo-primario', 'isolacao-papel', 'bobinas', 'nucleo']), caixaPeca: 'bornes', chave: 'quiz' });

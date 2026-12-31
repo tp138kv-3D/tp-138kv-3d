@@ -1,14 +1,17 @@
-# TP 138 kV em 3D
+# Equipamentos em 3D
 
-Sistema de estudo em 3D do Transformador de Potencial Indutivo (TPI) de 138 kV, para equipes de campo que estão aprendendo.
+Sistema de estudo em 3D dos equipamentos da subestação, para equipes de campo que estão aprendendo. Na tela de início, escolha o equipamento.
 
-A tela de início mostra os equipamentos disponíveis. Hoje há um, o TP 138 kV; outros virão.
+**TP 138 kV** (transformador de potencial indutivo): peças por fora, em corte e em raio-x, laboratório de tensão, subestação com chaves operáveis, seis procedimentos com checklist e torques, placa, quiz e consulta.
 
-- **Peças:** as 15 peças por fora, em corte, em raio-x e separadas
-- **Como funciona:** passo a passo animado e laboratório de tensão (1200:1 e 700:1)
-- **Na subestação:** caminho do sinal, equipamentos e chaves operáveis
-- **Manutenção:** seis procedimentos com checklist e torques
-- **Placa, quiz e consulta**
+**Transformador elevador 110 MVA, 34,5/138 kV:** 28 peças por fora e por dentro, funcionamento com comutador, carga e ventiladores, simulação das proteções com exercícios, sete procedimentos passo a passo, treino de torque, placa com as 17 posições, quiz e consulta.
+
+## Organização
+
+- `js/casca.js`: menu, painel e modelo 3D, comuns a todos
+- `js/tp.js` e `js/trafo.js`: áreas de cada equipamento
+- `js/cena`: 3D; `js/dados`: conteúdo; `js/ui`: telas. O transformador fica nas subpastas `trafo`
+- Equipamento novo: um item em `js/dados/equipamentos.js` e um módulo em `js/app.js`
 
 ## Usar
 

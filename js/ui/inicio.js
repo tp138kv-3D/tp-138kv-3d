@@ -17,8 +17,8 @@ export default (ctx) => ({
       h('h2', {}, 'Para que serve'), h('p', {}, RESUMO.finalidade),
       h('h2', {}, 'Onde fica'), h('p', {}, RESUMO.ondeFica),
       h('h2', {}, 'Caminho sugerido'),
-      h('ol', { class: 'lista roteiro' }, ROTEIRO.map(([id, t, d], i) => h('li', {}, h('a', { href: `#${id}` }, h('b', { class: 'n' }, i + 1), h('span', {}, h('strong', {}, t), h('small', {}, d)))))),
-      h('p', { class: 'miudo' }, 'Material de estudo. Não substitui o procedimento, a APR, a PT nem a NR-10. ', h('a', { href: '#consulta', onclick: () => ctx.areas.consulta.abrir('limites') }, 'Limites do modelo'), '.'),
+      h('ol', { class: 'lista roteiro' }, ROTEIRO.map(([id, t, d], i) => h('li', {}, h('a', { href: ctx.href(id) }, h('b', { class: 'n' }, i + 1), h('span', {}, h('strong', {}, t), h('small', {}, d)))))),
+      h('p', { class: 'miudo' }, 'Material de estudo. Não substitui o procedimento, a APR, a PT nem a NR-10. ', h('a', { href: ctx.href('consulta'), onclick: () => ctx.areas.consulta.abrir('limites') }, 'Limites do modelo'), '.'),
     ],
   }),
 });

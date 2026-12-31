@@ -19,7 +19,8 @@ const PENDENCIAS = [
   'Critério de 70% de carga na termografia: como aplicar a um TP.',
   'Referências das seções P5 e P6: são do transformador auxiliar, não do TPI.',
 ];
-export default (ctx) => {
+/** o = { RESUMO, CONCEITOS, GLOSSARIO, FONTES, LIMITES, PENDENCIAS } */
+export const criarConsulta = ({ RESUMO, CONCEITOS, GLOSSARIO, FONTES, LIMITES, PENDENCIAS, notaFontes }) => (ctx) => {
   let aba = 'resumo', busca = '';
   const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const telas = {
@@ -29,8 +30,8 @@ export default (ctx) => {
       const l = h('dl', { class: 'glossario' }), enche = () => { const b = semAcento(busca), r = GLOSSARIO.filter((g) => semAcento(`${g.termo} ${g.significado}`).includes(b)); l.replaceChildren(...(r.length ? r.map((g) => h('div', {}, h('dt', {}, g.termo), h('dd', {}, g.significado))) : [h('p', {}, 'Nenhum termo encontrado.')])); }; enche();
       return [h('label', { for: 'busca' }, 'Buscar termo'), h('input', { type: 'search', id: 'busca', class: 'busca', 'data-k': 'busca', valor: busca, autocomplete: 'off', oninput: (e) => { busca = e.target.value; enche(); } }), l];
     },
-    fontes: () => [h('p', {}, 'O procedimento foi lido por inteiro. Os demais são links para consulta, não verificados na íntegra: vimos só o resumo da busca.'),
-      h('ul', { class: 'fontes' }, Object.values(FONTES).map((f) => h('li', {}, f.url ? h('a', { href: f.url, target: '_blank', rel: 'noopener noreferrer' }, f.titulo) : h('strong', {}, f.titulo), h('small', {}, f.autor), h('small', { class: f.url ? 'nao' : 'sim' }, f.url ? 'Link para consulta, não verificado na íntegra' : 'Lido na íntegra')))), h('p', { class: 'miudo' }, 'Os links precisam de internet. O resto do sistema não.')],
+    fontes: () => [h('p', {}, notaFontes),
+      h('ul', { class: 'fontes' }, Object.values(FONTES).map((f) => h('li', {}, f.url ? h('a', { href: f.url, target: '_blank', rel: 'noopener noreferrer' }, f.titulo) : h('strong', {}, f.titulo), h('small', {}, f.autor), h('small', { class: f.url && !f.lido ? 'nao' : 'sim' }, f.url && !f.lido ? 'Link para consulta, não verificado na íntegra' : f.url ? 'Página lida' : 'Lido na íntegra')))), h('p', { class: 'miudo' }, 'Os links precisam de internet. O resto do sistema não.')],
     limites: () => [h('dl', { class: 'ficha' }, LIMITES.map(([t, x]) => h('div', {}, h('dt', {}, t), h('dd', {}, x)))), nota('conferir', 'Conferir com o fabricante e a engenharia', h('ul', { class: 'pontos' }, PENDENCIAS.map((p) => h('li', {}, p))))],
   };
   return {
@@ -38,3 +39,4 @@ export default (ctx) => {
     tela: () => ({ titulo: 'Consulta', chave: aba, abas: [['resumo', 'Resumo'], ['glossario', 'Glossário'], ['fontes', 'Fontes'], ['limites', 'Limites']], aba, aoAba: (a) => { aba = a; ctx.atualizar({ topo: true }); }, corpo: telas[aba]() }),
   };
 };
+export default criarConsulta({ RESUMO, CONCEITOS, GLOSSARIO, FONTES, LIMITES, PENDENCIAS, notaFontes: 'O procedimento foi lido por inteiro. Os demais são links para consulta, não verificados na íntegra: vimos só o resumo da busca.' });

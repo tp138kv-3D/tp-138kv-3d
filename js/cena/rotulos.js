@@ -40,7 +40,7 @@ export class Rotulos {
   }
   medir(it, soNum) { const k = soNum ? 'ln' : 'lt'; if (!it[k]) { it.b.hidden = false; it[k] = it.b.offsetWidth || 30; } return it[k]; }
   /** op: {ligado, chave, camera, W, H, m (margens), sel, borda:{esq,dir} px da silhueta} */
-  atualizar({ ligado, chave, camera, W, H, m, sel, borda }) {
+  atualizar({ ligado, chave, camera, W, H, m, sel, borda, descruzar = false }) {
     const vis = [];
     const util = { x0: m.left + 6, x1: W - m.right - 6, y0: m.top + 6, y1: H - m.bottom - 6 };
     for (const it of this.itens.values()) {
@@ -72,6 +72,7 @@ export class Rotulos {
         espalhar(c, ALT, util.y0 + 15, util.y1 - 15);
         const lim = l < 0 ? Math.max(util.x0 + 32, borda.esq - 30) : Math.min(util.x1 - 32, borda.dir + 30);
         for (const it of c) { it.lx = l < 0 ? Math.max(util.x0, lim - it.larg) : Math.min(util.x1 - it.larg, lim); it.px = l < 0 ? it.lx + it.larg : it.lx; }
+        if (descruzar) descruza(c);
       }
     } else {
       const ord = vis.sort((a, b) => b.y - a.y), postos = [];
@@ -94,6 +95,13 @@ export class Rotulos {
     }
   }
   destruir() { this.el.remove(); }
+}
+
+/** troca a altura de rótulos do mesmo lado enquanto houver linhas de chamada cruzadas */
+function descruza(c) {
+  const lado = (ax, ay, bx, by, x, y) => Math.sign((bx - ax) * (y - ay) - (by - ay) * (x - ax));
+  const cruza = (p, q) => lado(p.px, p.ly, p.x, p.y, q.px, q.ly) !== lado(p.px, p.ly, p.x, p.y, q.x, q.y) && lado(q.px, q.ly, q.x, q.y, p.px, p.ly) !== lado(q.px, q.ly, q.x, q.y, p.x, p.y);
+  for (let n = 0, troca = true; troca && n < 40; n++) { troca = false; for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) if (cruza(c[i], c[j])) { const y = c[i].ly; c[i].ly = c[j].ly; c[j].ly = y; troca = true; } }
 }
 
 function espalhar(c, alt, y0, y1) {

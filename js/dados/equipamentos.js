@@ -1,4 +1,8 @@
-// Equipamentos da tela de início. Para incluir outro: acrescente um item aqui e, em js/app.js, diga qual módulo ele abre.
+// Equipamentos da tela de início. Para incluir outro: acrescente um item aqui e o módulo dele em js/app.js.
+// base = prefixo do endereço (o TP, o primeiro, não tem); areas = áreas aceitas no endereço.
 export const EQUIPAMENTOS = [
-  { id: 'tp-138', abre: 'inicio', nome: 'TP 138 kV', tipo: 'Transformador de potencial indutivo', texto: 'Peças, funcionamento, subestação, manutenção, placa e quiz.', imagem: 'img/tp-138.jpg', alt: 'TP de 138 kV visto por fora: domo metálico no alto, isolador marrom, tanque, caixa secundária e suporte.' },
+  { id: 'tp-138', base: '', nome: 'TP 138 kV', titulo: 'TP 138 kV em 3D', tipo: 'Transformador de potencial indutivo', texto: 'Peças, funcionamento, subestação, manutenção, placa e quiz.', imagem: 'img/tp-138.jpg', alt: 'TP de 138 kV visto por fora: domo metálico no alto, isolador marrom, tanque, caixa secundária e suporte.',
+    areas: ['inicio', 'pecas', 'funciona', 'subestacao', 'manutencao', 'placa', 'quiz', 'consulta'] },
+  { id: 'trafo-110', base: 'trafo/', nome: 'Transformador 110 MVA', titulo: 'Transformador 110 MVA em 3D', tipo: 'Transformador elevador 34,5/138 kV', texto: 'Peças, funcionamento, proteções, manutenção, placa e quiz.', imagem: 'img/trafo-110.jpg', alt: 'Transformador de 110 MVA visto por fora: tanque cinza, radiadores dos lados, buchas marrons no alto e conservador cilíndrico.',
+    areas: ['inicio', 'pecas', 'funciona', 'protecoes', 'manutencao', 'placa', 'quiz', 'consulta'] },
 ];

@@ -22,7 +22,9 @@
 </header>
 <main>
   <section id="equipamentos" aria-labelledby="eqs-titulo"></section>
-  <div id="modelo" hidden>
+  <div id="modelo" hidden></div>
+</main>
+<template id="molde"><div class="eq-raiz">
   <section id="palco" aria-label="Modelo 3D">
     <div id="cena" tabindex="0" role="group" aria-label="Modelo 3D. Setas giram, mais e menos aproximam, zero centraliza."></div>
     <p id="carregando" role="status">Montando o modelo</p>
@@ -40,8 +42,7 @@
     <div id="corpo" tabindex="0" role="group" aria-labelledby="titulo"></div>
     <div id="rodape"></div>
   </section>
-  </div>
-</main>
+</div></template>
 <div id="voz" class="sr" aria-live="polite"></div>
 <noscript><p style="padding:16px">Este sistema precisa de JavaScript ligado no navegador.</p></noscript>
 <script type="module" src="js/app.js"></script>

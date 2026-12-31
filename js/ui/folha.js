@@ -25,8 +25,8 @@ export function criarFolha({ painel, palco, barra }) {
   const fim = (e) => { if (!arrasto || e.pointerId !== arrasto.id) return; const a = arrasto; arrasto = null; painel.classList.remove('arrastando'); if (!a.mexeu) return; alca.arrastou = e.target === alca; setTimeout(() => { alca.arrastou = false; }, 60);
     const v = (a.y - e.clientY) / Math.max(1, performance.now() - a.t), px = painel.offsetHeight, ordem = ['recolhida', 'meia', 'alta']; let k = ordem.map((o) => Math.abs(alt(o) - px)).reduce((m, x, i, l) => (x < l[m] ? i : m), 0); if (Math.abs(v) > 0.5) k = Math.max(0, Math.min(2, ordem.indexOf(estado) + Math.sign(v))); por(ordem[k]); };
   cab.addEventListener('pointerdown', ini); cab.addEventListener('pointermove', move); cab.addEventListener('pointerup', fim); cab.addEventListener('pointercancel', fim);
-  const refaz = () => por(estado); window.addEventListener('resize', refaz); lateral.addEventListener('change', refaz);
+  const refaz = () => { if (painel.isConnected) por(estado); }; window.addEventListener('resize', refaz); lateral.addEventListener('change', refaz);
   new ResizeObserver(medir).observe(barra); new ResizeObserver(medir).observe(selo);
   por('meia');
-  return { medir, garantir() { if (!lateral.matches && estado !== 'meia') por('meia'); }, recolher() { if (!lateral.matches) por('recolhida'); }, get estado() { return estado; } };
+  return { medir, refazer: refaz, garantir() { if (!lateral.matches && estado !== 'meia') por('meia'); }, recolher() { if (!lateral.matches) por('recolhida'); }, get estado() { return estado; } };
 }
