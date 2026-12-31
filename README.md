@@ -6,11 +6,13 @@ Sistema de estudo em 3D dos equipamentos da subestação, para equipes de campo 
 
 **Transformador elevador 110 MVA, 34,5/138 kV:** 28 peças por fora e por dentro, funcionamento com comutador, carga e ventiladores, simulação das proteções com exercícios, sete procedimentos passo a passo, treino de torque, placa com as 17 posições, quiz e consulta.
 
+**Tracker solar** (rastreador de um eixo com módulos fotovoltaicos): 25 peças, um dia de sol com ângulo e sombra, juntas parafusadas em vista explodida com torques, TCU com teclado que funciona, sete procedimentos, quiz e consulta.
+
 ## Organização
 
 - `js/casca.js`: menu, painel e modelo 3D, comuns a todos
-- `js/tp.js` e `js/trafo.js`: áreas de cada equipamento
-- `js/cena`: 3D; `js/dados`: conteúdo; `js/ui`: telas. O transformador fica nas subpastas `trafo`
+- `js/tp.js`, `js/trafo.js` e `js/tracker.js`: áreas de cada equipamento
+- `js/cena`: 3D; `js/dados`: conteúdo; `js/ui`: telas. O transformador e o tracker ficam nas subpastas `trafo` e `tracker`
 - Equipamento novo: um item em `js/dados/equipamentos.js` e um módulo em `js/app.js`
 
 ## Usar

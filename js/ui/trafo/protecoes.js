@@ -1,20 +1,22 @@
 // Proteções: o que cada sensor vigia, simulação de alarme e desligamento, ventiladores e exercícios.
-import { h, icone, I, nota, passos } from '../dom.js';
+import { h, icone, I, nota } from '../dom.js';
+import { criarCasos } from '../casos.js';
 import { PROTECOES, SITUACOES, VENTILACAO } from '../../dados/trafo/protecoes.js';
 import { ESTAGIOS } from './logica.js';
 import { INTERNAS } from './modelo.js';
 
 const S22 = [[0, 'Desligado'], [1, 'ONAF I'], [2, 'ONAF II'], [3, 'ONAF I + II']];
 export default (ctx) => {
-  let aba = 'sensores', id = null, estagio = null, s21 = 'remoto', s22 = 0, ex = null, resp = null;
+  let aba = 'sensores', id = null, estagio = null, s21 = 'remoto', s22 = 0;
   const vistaDe = (p) => (INTERNAS.has(p) ? 'corte' : 'externa');
   const cena = () => {
     if (aba === 'vent') return ctx.palco.mostrar({ foco: 'ventiladores', sel: null, ventilacao: s21 === 'manual' ? s22 : 0 });
-    if (aba === 'casos') { const c = ex === null ? null : SITUACOES[ex]; return ctx.palco.mostrar(!c || resp === null ? {} : { foco: c.peca, vista: vistaDe(c.peca), caixa: c.peca === 'painel', ...(c.cena || {}) }); }
+    if (aba === 'casos') return casos.cena();
     const p = PROTECOES.find((q) => q.id === id); if (!p) return ctx.palco.mostrar({ rotulos: true });
     ctx.palco.mostrar({ foco: p.peca, vista: vistaDe(p.peca), ...(estagio === null ? {} : { alerta: p.peca, ...(p.cena || {}) }) });
   };
   const ir = () => { ctx.atualizar({ topo: true }); cena(); };
+  const casos = criarCasos(ctx, { SITUACOES, quadro: (c) => ({ foco: c.peca, vista: vistaDe(c.peca), caixa: c.peca === 'painel' }), ir });
   const nomeE = (e) => (e.tipo === 'alarme' ? 'Alarme' : 'Desligamento (trip)');
 
   function sensores() {
@@ -45,19 +47,9 @@ export default (ctx) => {
       h('div', { class: 'conta-viva' }, ESTAGIOS.map((e) => h('div', {}, h('span', {}, `${e.sigla}: ${e.nome.toLowerCase()}`), h('b', {}, `${e.mva} MVA`)))),
       nota('conferir', 'Conferir com o fabricante', VENTILACAO.obs)] };
   }
-  function casos() {
-    if (ex === null) return { chave: 'casos', corpo: [h('p', { class: 'guia' }, 'Leia os sinais e decida o que está acontecendo ou o que fazer.'), h('ol', { class: 'lista' }, SITUACOES.map((c, k) => h('li', {}, h('button', { class: 'item', 'data-k': `caso-${k}`, onclick: () => { ex = k; resp = null; ir(); } }, h('b', { class: 'n' }, k + 1), h('span', {}, h('strong', {}, c.titulo)), icone(I.vai)))))] };
-    const c = SITUACOES[ex], ok = resp !== null, irCaso = (k) => { ex = k; resp = null; ir(); };
-    return { titulo: c.titulo, chave: `caso${ex}`, volta: { t: 'Exercícios', f: () => { ex = null; resp = null; ir(); } }, corpo: [
-      h('h2', {}, 'Sinais'), h('ul', { class: 'pontos' }, c.sinais.map((x) => h('li', {}, x))),
-      h('h2', {}, c.pergunta || 'Qual é a melhor resposta?'),
-      h('div', { class: 'opcoes' }, c.opcoes.map((o, k) => h('button', { class: `opcao ${ok && k === c.correta ? 'certa' : ok && k === resp ? 'errada' : ''}`, 'data-k': `op-${k}`, 'aria-disabled': ok ? 'true' : null, onclick: () => { if (ok) return; resp = k; ctx.atualizar(); cena(); ctx.dizer(`${k === c.correta ? 'Certo.' : 'Errado.'} ${c.explicacao}`); document.querySelector('.nota.explica')?.scrollIntoView({ block: 'nearest' }); } }, h('b', { class: 'letra' }, ok && k === c.correta ? icone(I.certo) : ok && k === resp ? icone(I.errado) : 'ABCD'[k]), h('span', {}, o)))),
-      ok && h('div', { class: `nota explica ${resp === c.correta ? 'seguro' : 'perigo'}` }, h('b', {}, resp === c.correta ? 'Certo' : 'Não foi essa'), h('p', {}, c.explicacao))],
-    rodape: passos({ i: ex, n: SITUACOES.length, aoIr: irCaso, fim: { t: 'Ir para o quiz', f: () => ctx.ir('quiz') } }) };
-  }
   return {
     barra: { separar: false, caixa: true, rotulos: true }, entrar: cena,
     aoClicar(x) { if (!x) return; const p = aba === 'sensores' && PROTECOES.find((q) => q.peca === x); if (p) { id = p.id; estagio = null; ir(); } else ctx.palco.ajustar({ sel: x }); },
-    tela: () => { const t = { sensores, vent, casos }[aba](), dentro = !!t.volta; return { titulo: 'Proteções', ...(!dentro && { abas: [['sensores', 'Sensores'], ['vent', 'Ventiladores'], ['casos', 'Exercícios']], aba, aoAba: (a) => { aba = a; id = null; estagio = null; ex = null; resp = null; ir(); } }), ...t }; },
+    tela: () => { const t = { sensores, vent, casos: () => casos.tela() }[aba](), dentro = !!t.volta; return { titulo: 'Proteções', ...(!dentro && { abas: [['sensores', 'Sensores'], ['vent', 'Ventiladores'], ['casos', 'Exercícios']], aba, aoAba: (a) => { aba = a; id = null; estagio = null; casos.sair(); ir(); } }), ...t }; },
   };
 };

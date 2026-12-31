@@ -5,4 +5,6 @@ export const EQUIPAMENTOS = [
     areas: ['inicio', 'pecas', 'funciona', 'subestacao', 'manutencao', 'placa', 'quiz', 'consulta'] },
   { id: 'trafo-110', base: 'trafo/', nome: 'Transformador 110 MVA', titulo: 'Transformador 110 MVA em 3D', tipo: 'Transformador elevador 34,5/138 kV', texto: 'Peças, funcionamento, proteções, manutenção, placa e quiz.', imagem: 'img/trafo-110.jpg', alt: 'Transformador de 110 MVA visto por fora: tanque cinza, radiadores dos lados, buchas marrons no alto e conservador cilíndrico.',
     areas: ['inicio', 'pecas', 'funciona', 'protecoes', 'manutencao', 'placa', 'quiz', 'consulta'] },
+  { id: 'tracker', base: 'tracker/', nome: 'Tracker solar', titulo: 'Tracker solar em 3D', tipo: 'Rastreador de um eixo com módulos fotovoltaicos', texto: 'Peças, funcionamento, juntas e torques, TCU, manutenção e quiz.', imagem: 'img/tracker.jpg', alt: 'Tracker solar visto por fora: duas fileiras de módulos fotovoltaicos azuis inclinadas sobre estacas de aço.',
+    areas: ['inicio', 'pecas', 'funciona', 'juntas', 'tcu', 'manutencao', 'quiz', 'consulta'] },
 ];

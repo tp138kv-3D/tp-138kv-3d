@@ -3,7 +3,7 @@
 import { montarEquipamentos } from './ui/equipamentos.js';
 import { EQUIPAMENTOS } from './dados/equipamentos.js';
 
-const MODULOS = { 'tp-138': () => import('./tp.js'), 'trafo-110': () => import('./trafo.js') };
+const MODULOS = { 'tp-138': () => import('./tp.js'), 'trafo-110': () => import('./trafo.js'), 'tracker': () => import('./tracker.js') };
 const HUB = 'equipamentos', $ = (id) => document.getElementById(id);
 const hub = $('equipamentos'), modelo = $('modelo'), voz = $('voz');
 const abertos = {}; // equipamentos já montados
