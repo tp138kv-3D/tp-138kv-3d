@@ -19,7 +19,7 @@ export const s = (tag, props, ...f) => h(`svg:${tag}`, props, ...f);
 export const icone = (d) => s('svg', { viewBox: '0 0 24 24', class: 'icone', 'aria-hidden': 'true' }, ...[].concat(d).map((x) => s('path', { d: x })));
 export const I = {
   volta: 'M15 5l-7 7 7 7', vai: 'M9 5l7 7-7 7', centro: ['M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', 'M12 10v4M10 12h4'], girar: ['M20 12a8 8 0 1 1-2.6-5.9', 'M20 3v4.5h-4.5'],
-  tag: ['M4 5h9l7 7-7 7H4z', 'M8 12h.01'], caixa: ['M4 5h11v14H4z', 'M15 5l5 2v10l-5 2', 'M7 9h5M7 13h5'], olho: ['M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z', 'M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z'], certo: 'M5 12.5l4.5 4.5L19 7.5', baixo: 'M6 9l6 6 6-6', cima: 'M6 15l6-6 6 6', separar: ['M12 3v6M9 6l3-3 3 3', 'M12 21v-6M9 18l3 3 3-3', 'M5 12h14'], errado: 'M6 6l12 12M18 6L6 18',
+  tag: ['M4 5h9l7 7-7 7H4z', 'M8 12h.01'], caixa: ['M4 5h11v14H4z', 'M15 5l5 2v10l-5 2', 'M7 9h5M7 13h5'], olho: ['M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z', 'M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z'], certo: 'M5 12.5l4.5 4.5L19 7.5', baixo: 'M6 9l6 6 6-6', cima: 'M6 15l6-6 6 6', separar: ['M12 3v6M9 6l3-3 3 3', 'M12 21v-6M9 18l3 3 3-3', 'M5 12h14'], tocar: 'M8 5l11 7-11 7z', pausar: ['M8 5v14', 'M16 5v14'], errado: 'M6 6l12 12M18 6L6 18',
 };
 const nf = new Map();
 export const num = (x, d = 0) => { if (!nf.has(d)) nf.set(d, new Intl.NumberFormat('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d })); return nf.get(d).format(x); };

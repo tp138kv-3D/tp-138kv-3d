@@ -156,6 +156,8 @@ figure { margin: 14px 0; } figcaption { font-size: var(--t-1); color: var(--tint
 .buchas strong { width: 44px !important; }
 
 /* tracker */
+.sim-botoes { display: grid; grid-template-columns: 1fr auto; gap: 8px; } .sim-vel { display: flex; align-items: center; gap: 6px; margin-top: 10px; } .sim-vel span { flex: 1; font-size: .875rem; color: var(--tinta-2); } .sim-vel button { min-width: 44px; min-height: 44px; padding: 0 6px; border: 1px solid var(--linha-forte); border-radius: var(--raio-p); background: var(--superficie); font-weight: 700; font-size: .9375rem; } .sim-vel button:hover { background: var(--superficie-2); } .sim-vel [aria-pressed=true] { background: var(--selecao); border-color: var(--selecao); color: #fff; }
+#corpo .sim-fase { min-height: 3em; margin: 10px 0 12px; font-weight: 600; }
 .tab.itens th:first-child { width: 58%; }
 #corpo .torque strong.dizer { flex: 1 1 55%; font-size: var(--t1); line-height: 1.25; white-space: normal; }
 .camadas .energia { color: var(--oleo); } .camadas .comando { color: var(--secundario-traco); } .camadas .comunicacao { color: var(--magnetico-traco); } .camadas .forca { color: var(--primario-traco); } .camadas .off:is(.energia, .comando, .comunicacao, .forca) { color: var(--linha); }

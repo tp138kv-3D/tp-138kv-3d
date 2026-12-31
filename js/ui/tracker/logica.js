@@ -19,4 +19,4 @@ export function sombra(hora, ang) {
 /** luz direta que bate de frente no módulo, em relação ao máximo */
 export const frente = (hora, ang) => Math.max(0, cos(sol(hora) - ang));
 export const lado = (g) => (Math.abs(g) < 0.5 ? 'horizontal' : g < 0 ? 'leste' : 'oeste');
-export const relogio = (h) => `${Math.floor(h + 1e-6)}h${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
+export const relogio = (h) => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`; };
