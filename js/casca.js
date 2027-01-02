@@ -13,7 +13,7 @@ export function criarCasca(eq) {
 
   const areas = {}, AREAS = eq.areas, links = []; let atual = null, ultimaTela = '', pronto = false;
   const palco = criarPalco($('cena'), {
-    aoClicar: (id, tipo) => { if (areas[atual].aoClicar) areas[atual].aoClicar(id, tipo); dica(false); },
+    aoClicar: (id, tipo, n) => { if (areas[atual].aoClicar) areas[atual].aoClicar(id, tipo, n); dica(false); },
     aoPronto: () => { pronto = true; if (raiz.isConnected) document.body.classList.add('pronto'); raiz.querySelector('#carregando')?.remove(); },
     aoMudar: () => barra && barra.atualizar(),
   }, eq.modelo);

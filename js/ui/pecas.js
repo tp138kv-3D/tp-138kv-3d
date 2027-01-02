@@ -1,8 +1,8 @@
 import { h, icone, I, passos } from './dom.js';
 import { PECAS } from '../dados/pecas.js';
 
-/** o = { PECAS, caixaPeca, guia, dentro: (peca) => texto } */
-export const criarPecas = ({ PECAS, caixaPeca, guia, dentro = () => null }) => {
+/** o = { PECAS, caixaPeca, guia, dentro: (peca) => texto, extra: (id) => campos do quadro } */
+export const criarPecas = ({ PECAS, caixaPeca, guia, dentro = () => null, extra = () => null }) => {
 const INTERNAS = new Set(PECAS.filter((p) => p.grupo === 'interna').map((p) => p.id));
 return (ctx) => {
   let id = null, filtro = 'todas', camada = 'todas';
@@ -10,7 +10,7 @@ return (ctx) => {
   const quadro = () => {
     if (!id) return { rotulos: true, vista: filtro === 'internas' ? 'corte' : 'externa' };
     const q = ctx.palco.quadro, v = q.modo === 'peca' && q.vista !== 'raiox' ? (INTERNAS.has(id) ? 'corte' : q.explosao > 0.3 ? q.vista : 'externa') : INTERNAS.has(id) ? 'corte' : 'externa';
-    return { foco: id, vista: q.modo === 'peca' && q.vista === 'raiox' ? 'raiox' : v, caixa: id === caixaPeca, rotulos: q.modo === 'peca' ? q.rotulos : true, explosao: q.modo === 'peca' ? q.explosao : 0, fluxo: false };
+    return { foco: id, vista: q.modo === 'peca' && q.vista === 'raiox' ? 'raiox' : v, caixa: id === caixaPeca, rotulos: q.modo === 'peca' ? q.rotulos : true, explosao: q.modo === 'peca' ? q.explosao : 0, fluxo: false, ...extra(id) };
   };
   const abrir = (x) => { if (!PECAS.some((p) => p.id === x)) return; id = x; if (!lista().some((p) => p.id === x)) filtro = 'todas'; };
   const ir = (x) => { abrir(x); ctx.abrirFolha(); ctx.atualizar(); ctx.palco.mostrar(quadro()); };

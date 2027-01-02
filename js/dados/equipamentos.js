@@ -7,4 +7,6 @@ export const EQUIPAMENTOS = [
     areas: ['inicio', 'pecas', 'funciona', 'protecoes', 'manutencao', 'placa', 'quiz', 'consulta'] },
   { id: 'tracker', base: 'tracker/', nome: 'Tracker solar', titulo: 'Tracker solar em 3D', tipo: 'Rastreador de um eixo com módulos fotovoltaicos', texto: 'Peças, funcionamento, juntas e torques, TCU, manutenção e quiz.', imagem: 'img/tracker.jpg', alt: 'Tracker solar visto por fora: duas fileiras de módulos fotovoltaicos azuis inclinadas sobre estacas de aço.',
     areas: ['inicio', 'pecas', 'funciona', 'juntas', 'tcu', 'manutencao', 'quiz', 'consulta'] },
+  { id: 'vcc', base: 'vcc/', nome: 'Serviço auxiliar CC', titulo: 'Serviço auxiliar CC em 3D', tipo: 'Banco de baterias, painel e retificador de 125 Vcc', texto: 'Peças, funcionamento, medição das baterias, painel, manutenção e quiz.', imagem: 'img/vcc.jpg', alt: 'Banco de 60 baterias claras numa estante cinza, com o painel de corrente contínua ao lado.',
+    areas: ['inicio', 'pecas', 'funciona', 'baterias', 'painel', 'manutencao', 'placa', 'quiz', 'consulta'] },
 ];

@@ -8,11 +8,13 @@ Sistema de estudo em 3D dos equipamentos da subestação, para equipes de campo 
 
 **Tracker solar** (rastreador de um eixo com módulos fotovoltaicos): 25 peças, um dia de sol com ângulo e sombra, juntas parafusadas em vista explodida com torques, TCU com teclado que funciona, sete procedimentos, quiz e consulta.
 
+**Serviço auxiliar CC** (banco de 60 baterias, painel e retificador de 125 Vcc): 31 peças, simulação de falta de energia e de fuga à terra, treino de medição com multímetro, painel com 40 disjuntores, três procedimentos, placa, quiz e consulta.
+
 ## Organização
 
 - `js/casca.js`: menu, painel e modelo 3D, comuns a todos
-- `js/tp.js`, `js/trafo.js` e `js/tracker.js`: áreas de cada equipamento
-- `js/cena`: 3D; `js/dados`: conteúdo; `js/ui`: telas. O transformador e o tracker ficam nas subpastas `trafo` e `tracker`
+- `js/tp.js`, `js/trafo.js`, `js/tracker.js` e `js/vcc.js`: áreas de cada equipamento
+- `js/cena`: 3D; `js/dados`: conteúdo; `js/ui`: telas. O transformador, o tracker e o serviço auxiliar CC ficam nas subpastas `trafo`, `tracker` e `vcc`
 - Equipamento novo: um item em `js/dados/equipamentos.js` e um módulo em `js/app.js`
 
 ## Usar

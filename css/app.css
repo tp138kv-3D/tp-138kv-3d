@@ -170,6 +170,16 @@ figure { margin: 14px 0; } figcaption { font-size: var(--t-1); color: var(--tint
 .tcu-teclas .t-west { grid-area: 2 / 1; } .tcu-teclas .t-zero { grid-area: 2 / 2; border-radius: 26px; } .tcu-teclas .t-east { grid-area: 2 / 3; } .tcu-teclas .t-battery { grid-area: 1 / 4; } .tcu-teclas .t-mode { grid-area: 2 / 4; } .tcu-teclas .t-sleep { grid-area: 3 / 4; }
 .emerg { border-color: var(--perigo); color: var(--perigo); font-weight: 700; } .emerg.on { background: var(--perigo); color: #fff; } #corpo .tcu-msg { margin: 12px 0; }
 
+/* serviço auxiliar CC */
+.v-ca { color: #8a3ffc; } .v-retificador { color: #b85c00; } .v-bateria { color: var(--secundario-traco); } .v-cargas { color: var(--magnetico-traco); } .camadas .off:is(.v-ca, .v-retificador, .v-bateria, .v-cargas) { color: var(--linha); }
+.escolha.dois { grid-template-columns: 1fr 1fr; } .escolha button:disabled { opacity: 1; }
+.visor { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 10px; padding: 12px 16px; border-radius: var(--raio); background: #c9d3b4; color: #1d2416; } .visor strong { font-family: var(--fonte-mono); font-size: 2.25rem; line-height: 1.1; } .visor small { font-size: .875rem; font-weight: 700; }
+.pontas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; font-size: .9375rem; } .pontas span { padding: 8px 10px; border-left: 4px solid #17120a; background: var(--superficie-2); } .pontas .verm { border-color: #c81e0e; }
+.mapa { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin: 12px 0; } .mapa span { padding: 7px 0; border-radius: 3px; background: var(--superficie-2); color: var(--tinta); font: 600 .75rem/1.2 var(--fonte-mono); text-align: center; cursor: pointer; } .mapa .par { background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linha); } .mapa .viz { box-shadow: inset 0 0 0 2px var(--selecao); } .mapa .aqui { background: var(--selecao); color: #fff; }
+.energia { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin: 12px 0; font-weight: 600; } .nivel { grid-column: 1 / -1; height: 16px; border: 1px solid var(--linha-forte); border-radius: 4px; overflow: hidden; } .nivel i { display: block; height: 100%; background: var(--secundario-traco); } .nivel .baixa { background: #d98e1f; }
+.lampadas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; } .lampada { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: var(--raio); background: #3a3d40; color: #fff; font-size: .9375rem; font-weight: 600; } .lampada i { flex: none; width: 30px; height: 30px; border: 3px solid #14161a; border-radius: 50%; background: color-mix(in srgb, #fff3b0 calc(var(--b) * 100%), #55575a); box-shadow: 0 0 calc(var(--b) * 22px) rgb(255 236 150 / var(--b)); }
+.torques .sem strong { font-size: .9375rem; }
+
 /* avisos */
 .nota { margin: 12px 0; padding: 11px 13px; border-radius: var(--raio-p); background: var(--superficie-2); } .nota b { display: flex; align-items: center; gap: 6px; } #corpo .nota p { margin: 2px 0 0; } #corpo .nota p + p, #corpo .nota .botao { margin-top: 8px; }
 .nota.perigo { background: var(--perigo-suave); } .nota.perigo > b { color: var(--perigo); } .nota.atencao { background: var(--atencao-suave); } .nota.atencao > b { color: var(--atencao); } .nota.seguro { background: var(--seguro-suave); } .nota.seguro > b { color: var(--seguro); }
@@ -215,7 +225,7 @@ figure { margin: 14px 0; } figcaption { font-size: var(--t-1); color: var(--tint
   #alca { display: none; } #cabeca { padding-top: 14px; touch-action: auto; } #titulo { font-size: 1.625rem; }
   #barra { left: 14px; right: calc(clamp(330px, 31vw, 440px) + 28px); bottom: 14px; padding: 0; } #dica { left: calc((100% - clamp(330px, 31vw, 440px)) / 2); bottom: 78px; }
   #selo { left: 14px; top: 14px; max-width: calc(100% - clamp(330px, 31vw, 440px) - 56px); }
-  #nav { justify-content: center; } .marca { padding: 0 8px 0 18px; } #nav a { padding: 0 15px; font-size: 1rem; }
+  #nav { justify-content: safe center; } .marca { padding: 0 8px 0 18px; } #nav a { padding: 0 15px; font-size: 1rem; }
 }
 @media (min-width: 1240px) { .tecla span { display: inline; } .seg button { padding: 0 14px; } #topo::after { content: ""; width: 130px; } }
 @media (min-width: 900px) and (max-width: 1239px) { #todos span { display: none; } }

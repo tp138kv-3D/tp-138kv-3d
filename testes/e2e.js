@@ -2,7 +2,7 @@
 // Aceita também o arquivo único: node testes/e2e.js file:///.../dist/tp-138kv-offline.html
 const { chromium } = require('playwright');
 const URL0 = process.argv[2] || 'http://localhost:8103/index.html', ARQ = URL0.startsWith('file:');
-const PARTE = process.argv[3]; // opcional: 0, 1, 2 (tamanho de tela), equip (tela de início), trafo0 a trafo2, tracker0 a tracker2 ou extra, para rodar em paralelo
+const PARTE = process.argv[3]; // opcional: 0, 1, 2 (tamanho de tela), equip (tela de início), trafo0 a trafo2, tracker0 a tracker2, vcc0 a vcc2 ou extra, para rodar em paralelo
 const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 const TELAS = [[1440, 900], [768, 1024], [390, 844]];
 let ok = 0; const falhas = [];
@@ -151,21 +151,61 @@ async function percorrerTracker(b, w, h) {
   certo(!p.msgs.length, `${t} console: ${p.msgs.slice(0, 3)}`); certo(!p.rede.length, `${t} rede externa: ${p.rede}`); await p.close(); console.log(t, 'concluído');
 }
 
-let GABARITO, DADOS, TRACKER;
+async function percorrerVcc(b, w, h) {
+  const t = `vcc ${w}x${h}`, D = VCC, p = await abrir(b, w, h, 'vcc/inicio'), txt = () => p.locator('#corpo').innerText(), visor = async () => (await p.locator('.visor strong').innerText()).trim();
+  await layout(p, `${t} início`); certo(await p.locator('#titulo').innerText() === 'Serviço auxiliar CC em 3D', `${t} título`);
+  // peças
+  await nav(p, 'pecas'); const ids = await p.locator('[data-k^="peca-"]').evaluateAll((l) => l.map((x) => x.dataset.k)); certo(ids.length === D.PECAS.length && ids.length === 31, `${t} 31 peças, veio ${ids.length}`);
+  for (const id of ids) { await k(p, id); const e = await estado(p); certo(e.selecionado === id.slice(5), `${t} ${id} selecionou ${e.selecionado}`); await layout(p, `${t} ${id}`); await k(p, 'volta'); }
+  for (const v of ['corte', 'raiox', 'externa']) { await p.locator(`[data-v=${v}]`).click(); certo((await estado(p)).vista === v, `${t} vista ${v}`); }
+  await p.locator('[data-b=separar]').click(); certo((await estado(p)).explosao === 1, `${t} separar`); await p.locator('[data-b=separar]').click(); certo((await estado(p)).explosao === 0, `${t} montar`);
+  // funcionamento e simulações
+  await nav(p, 'funciona'); const np = await p.locator('[data-k^="passo-"]').count(); certo(np === D.PASSOS_FUNCIONAMENTO.length, `${t} passos ${np}`); for (let i = 0; i < np; i++) { await k(p, `passo-${i}`); await layout(p, `${t} passo ${i + 1}`); }
+  await k(p, 'aba-lab'); const mom = (v) => p.locator('[data-k=momento]').fill(String(v)), rot = async () => (await p.locator('[data-k=sim-iniciar]').innerText()).trim();
+  certo(await rot() === 'Iniciar' && (await estado(p)).ca, `${t} simulação parada`); await layout(p, `${t} falta de energia`); await mom(20); let e = await estado(p); certo(!e.ca && e.sentido === 'descarga' && e.tensao < 126, `${t} banco assume: ${e.tensao}`); certo((await txt()).includes('O banco assumiu'), `${t} texto da falta`); await mom(45); e = await estado(p); certo(e.ca && e.sentido === 'carga', `${t} recarga`);
+  await k(p, 'sim-zerar'); await k(p, 'vel-4'); await k(p, 'sim-iniciar'); await p.waitForTimeout(700); certo(await rot() === 'Pausar', `${t} anda`); await k(p, 'sim-iniciar'); certo(await rot() === 'Continuar', `${t} pausa`); await k(p, 'sim-iniciar'); await p.waitForFunction(() => /Iniciar de novo/.test(document.querySelector('[data-k=sim-iniciar]').innerText), null, { timeout: 90000 }); e = await estado(p); certo(e.ca && e.tensao === 136 && e.sentido === 'flutua', `${t} fim da simulação`);
+  await k(p, 'cen-fuga'); await layout(p, `${t} fuga`); for (const [q, lado, outro] of [['pos', 'pos', 'neg'], ['neg', 'neg', 'pos']]) { await k(p, `polo-${q}`); await p.locator('[data-k=grau]').fill('100'); e = await estado(p); certo(e.ponto === q && e.lampadas[lado] < 0.05 && e.lampadas[outro] > 0.8, `${t} fuga ${q}`); await k(p, 'segunda'); certo((await txt()).includes('curto'), `${t} segunda fuga ${q}`); await layout(p, `${t} fuga ${q}`); }
+  await p.locator('[data-k=grau]').fill('0'); e = await estado(p); certo(!e.ponto && e.lampadas.pos === e.lampadas.neg && (await txt()).includes('68,0 V'), `${t} sem fuga`);
+  await k(p, 'cen-elemento'); certo((await txt()).includes('O total está certo') && (await estado(p)).elemento === 27, `${t} elemento ruim`); await p.locator('[data-k=fraco]').fill('2.26'); certo((await txt()).includes('Elemento dentro da faixa'), `${t} elemento bom`); await layout(p, `${t} elemento`);
+  await k(p, 'cen-circuito'); await k(p, 'd-A5'); e = await estado(p); certo(e.disj.A5 === false && (await txt()).includes('Só a alimentação 2'), `${t} um aberto`); await k(p, 'd-A6'); certo((await txt()).includes('sem CC'), `${t} dois abertos`); await layout(p, `${t} circuito`);
+  // baterias
+  await nav(p, 'baterias'); certo(await visor() === '135,2' && (await txt()).includes('Dentro da faixa') && (await estado(p)).visor === '135,2', `${t} total`); await layout(p, `${t} medir`); await k(p, 'trocar'); certo(await visor() === '−135,2' && (await estado(p)).pontas.v === 'total-', `${t} pontas trocadas`); await k(p, 'trocar');
+  await k(p, 'med-elemento'); certo(await visor() === '2,259' && (await estado(p)).pontas.v === 'e13+', `${t} elemento 013`); await k(p, 'el-mais'); certo((await estado(p)).elemento === 14, `${t} próximo elemento`); await p.locator('[data-k=el]').fill('60'); certo((await estado(p)).pontas.v === 'e60+' && (await txt()).includes('Dentro da faixa'), `${t} elemento 060`); await layout(p, `${t} elemento`);
+  await k(p, 'med-pos'); certo(await visor() === '60,9' && (await estado(p)).pontas.p === 'terra', `${t} positivo e terra`); await k(p, 'med-neg'); certo(await visor() === '74,1' && (await txt()).includes('Não tem limite no documento'), `${t} terra e negativo`); await layout(p, `${t} terra`);
+  await k(p, 'aba-treino'); const certas = ['dentro', 'abaixo', 'trocada', 'dentro', 'acima', 'dentro', 'abaixo', 'abaixo']; for (const [i, c] of certas.entries()) { await k(p, `resp-${i ? c : 'acima'}`); certo((await p.locator('.nota').first().innerText()).startsWith(i ? 'Certo' : 'Ainda não'), `${t} treino ${i + 1}`); await layout(p, `${t} treino ${i + 1}`); if (i < 7) await k(p, 'prox'); } certo((await txt()).includes('7 acertos'), `${t} acertos`);
+  await k(p, 'aba-banco'); for (const [n, a] of [[1, 'na vertical'], [6, 'na horizontal, embaixo'], [12, 'na horizontal, em cima'], [60, 'É o último']]) { await p.locator('[data-k=pos]').fill(String(n)); certo((await txt()).includes(a) && (await estado(p)).elemento === n, `${t} posição ${n}`); } await layout(p, `${t} numeração`); await k(p, 'medir-este'); certo((await estado(p)).pontas.v === 'e60+', `${t} medir o 060`);
+  for (const [area, lista] of [['baterias', D.ANOTAR], ['painel', D.SITUACOES]]) { await nav(p, area); await k(p, 'aba-casos'); for (const [i, c] of lista.entries()) { await k(p, `caso-${i}`); await k(p, `op-${i ? c.correta : (c.correta + 1) % 4}`); certo((await p.locator('.explica').innerText()).startsWith(i ? 'Certo' : 'Não foi essa'), `${t} ${area} exercício ${i + 1}`); await layout(p, `${t} ${area} exercício ${i + 1}`); await k(p, 'volta'); } }
+  // painel
+  for (const [a, l] of [['frente', D.FRENTE], ['dentro', D.INTERIOR]]) { await k(p, `aba-${a}`); await layout(p, `${t} ${a}`); for (const x of l) { await k(p, `it-${x.id}`); certo((await estado(p)).selecionado === x.peca, `${t} ${x.id} no 3D`); await layout(p, `${t} ${x.id}`); await k(p, 'volta'); } }
+  await k(p, 'aba-disj'); certo(await p.locator('[data-k^="disj-"]').count() === 40, `${t} 40 disjuntores`); for (const d of D.DISJUNTORES.filter((x, i) => w === 768 || i % 7 === 0)) { await k(p, `disj-${d.tag}`); await k(p, 'manobra'); certo((await estado(p)).disj[d.tag] === !d.ligado, `${t} manobra ${d.tag}`); await layout(p, `${t} ${d.tag}`); await k(p, 'manobra'); await k(p, 'volta'); } await k(p, 'f-reserva'); certo(await p.locator('[data-k^="disj-"]').count() === D.DISJUNTORES.filter((d) => d.reserva).length, `${t} reservas`);
+  // manutenção
+  await nav(p, 'manutencao'); for (const q of D.PROCEDIMENTOS) {
+    await k(p, `proc-${q.id}`); const n = await p.locator('[data-k^="tx-"]').count(), esp = q.blocos.reduce((s, y) => s + y.passos.length, 0); certo(n === esp, `${t} ${q.id} passos ${n} de ${esp}`);
+    for (let i = 0; i < n; i += w === 768 ? 1 : 4) await k(p, `tx-${i}`); await layout(p, `${t} ${q.id}`); await k(p, 'aba-prep'); certo(/EPI/.test(await txt()), `${t} ${q.id} preparação`); await layout(p, `${t} ${q.id} preparação`); await k(p, 'volta'); }
+  const aT = await p.locator('#abas button').evaluateAll((l) => l.map((q) => [q.dataset.k, q.innerText]).find(([, n]) => n === 'Torques')[0]); await k(p, aT); for (const x of D.TORQUE_POLOS) { await k(p, `polo-${x.id}`); certo((await estado(p)).torque === x.id, `${t} polo ${x.id} no 3D`); await k(p, `aperto-${x.id}`); certo((await p.locator('.nota').first().innerText()).startsWith('Certo'), `${t} torque ${x.id}`); await layout(p, `${t} torque ${x.id}`); }
+  // placa, quiz e consulta
+  await nav(p, 'placa'); for (let i = 0; i < D.PLACA.length; i++) { await k(p, `placa-${i}`); } await layout(p, `${t} placa`);
+  await nav(p, 'quiz'); for (let i = 0; i < 20; i++) { const c = D.QUIZ[i].correta; await k(p, `op-${i < 2 ? (c + 1) % 4 : c}`); if (i === 0) await layout(p, `${t} quiz`); await k(p, 'prox'); } certo((await txt()).replace(/\s+/g, ' ').includes('18 de 20'), `${t} placar`); await k(p, 'zerar');
+  await nav(p, 'consulta'); for (const a of await p.locator('#abas button').evaluateAll((l) => l.map((q) => q.dataset.k))) { await k(p, a); await layout(p, `${t} consulta ${a}`); }
+  certo(!p.msgs.length, `${t} console: ${p.msgs.slice(0, 3)}`); certo(!p.rede.length, `${t} rede externa: ${p.rede}`); await p.close(); console.log(t, 'concluído');
+}
+
+let GABARITO, DADOS, TRACKER, VCC;
 (async () => {
   const fs = require('fs'), path = require('path'); const { QUIZ } = await import(`data:text/javascript,${encodeURIComponent(fs.readFileSync(path.join(__dirname, '../js/dados/quiz.js'), 'utf8'))}`); GABARITO = QUIZ.map((q) => q.correta);
   const url = (arq) => `data:text/javascript,${encodeURIComponent(fs.readFileSync(arq, 'utf8').replace(/from '(\.[^']+)'/g, (_, r) => `from '${url(path.join(path.dirname(arq), r)).replace(/'/g, '%27')}'`))}`;
   const dados = async (pasta, l) => { const o = {}; for (const f of l) Object.assign(o, await import(url(path.join(__dirname, `../js/dados/${pasta}/${f}.js`)))); return o; };
-  DADOS = await dados('trafo', ['quiz', 'protecoes', 'procedimentos']); TRACKER = await dados('tracker', ['quiz', 'conceitos', 'procedimentos', 'juntas', 'tcu']);
+  DADOS = await dados('trafo', ['quiz', 'protecoes', 'procedimentos']); TRACKER = await dados('tracker', ['quiz', 'conceitos', 'procedimentos', 'juntas', 'tcu']); VCC = await dados('vcc', ['pecas', 'quiz', 'conceitos', 'procedimentos', 'placa', 'painel', 'exercicios']);
   const b = await chromium.launch({ args: ARGS });
   for (const [n, [w, h]] of TELAS.entries()) if (!PARTE || PARTE === String(n)) await percorrer(b, w, h);
   for (const [n, [w, h]] of TELAS.entries()) if (!PARTE || PARTE === `trafo${n}`) await percorrerTrafo(b, w, h);
   for (const [n, [w, h]] of TELAS.entries()) if (!PARTE || PARTE === `tracker${n}`) await percorrerTracker(b, w, h);
+  for (const [n, [w, h]] of TELAS.entries()) if (!PARTE || PARTE === `vcc${n}`) await percorrerVcc(b, w, h);
   if (!PARTE || PARTE === 'equip') for (const [w, h] of [...TELAS, [844, 390]]) { // tela de início: escolha do equipamento, ida e volta
     const t = `equipamentos ${w}x${h}`, p = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }), msgs = []; p.setDefaultTimeout(60000);
     p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver Message/.test(m.text())) msgs.push(m.text()); }); p.on('pageerror', (e) => msgs.push(String(e)));
     await p.goto(URL0); await p.locator('[data-eq=tp-138]').waitFor(); certo(!(await p.locator('canvas').count()) && !(await p.locator('#modelo').isVisible()), `${t}: abre sem o 3D`);
-    certo(await p.locator('.eq-cartao img').evaluateAll(async (l) => { for (const i of l) await i.decode(); return l.length === 3 && l.every((i) => i.naturalWidth > 0); }), `${t}: imagem`);
+    certo(await p.locator('.eq-cartao img').evaluateAll(async (l) => { for (const i of l) await i.decode(); return l.length === 4 && l.every((i) => i.naturalWidth > 0); }), `${t}: imagem`);
     certo(await p.evaluate(() => { const e = document.getElementById('equipamentos'); return e.scrollWidth <= e.clientWidth && document.documentElement.scrollWidth <= innerWidth; }), `${t}: rolagem horizontal`);
     await p.locator('[data-eq=tp-138]').click(); await p.waitForFunction(() => document.body.matches('.pronto'), null, { timeout: 120000 }); certo(await p.locator('#titulo').innerText() === 'TP 138 kV em 3D' && !(await p.locator('#equipamentos').isVisible()), `${t}: abre o TP`);
     await k(p, 'volta'); await p.locator('[data-eq=tp-138]').waitFor(); certo(!(await p.locator('#nav').isVisible()), `${t}: volta pelo painel`);
@@ -175,6 +215,7 @@ let GABARITO, DADOS, TRACKER;
     await p.locator('#todos').click(); await p.locator('[data-eq=trafo-110]').click(); await p.waitForFunction(() => document.body.matches('.pronto') && document.getElementById('titulo')?.innerText.startsWith('Transformador'), null, { timeout: 120000 });
     certo(await p.locator('canvas').count() === 1 && await p.locator('#painel').count() === 1, `${t}: um modelo por vez`); await p.locator('#nav-pecas').click(); await k(p, 'peca-radiadores'); certo((await estado(p)).selecionado === 'radiadores' && p.url().includes('#trafo/pecas'), `${t}: peça do transformador`); await layout(p, `${t} transformador`);
     await p.locator('#todos').click(); await p.locator('[data-eq=tracker]').click(); await p.waitForFunction(() => document.body.matches('.pronto') && document.getElementById('titulo')?.innerText.startsWith('Tracker'), null, { timeout: 120000 }); await p.locator('#nav-pecas').click(); await k(p, 'peca-modulos'); certo((await estado(p)).selecionado === 'modulos' && await p.locator('canvas').count() === 1, `${t}: peça do tracker`); await layout(p, `${t} tracker`);
+    await p.locator('#todos').click(); await p.locator('[data-eq=vcc]').click(); await p.waitForFunction(() => document.body.matches('.pronto') && document.getElementById('titulo')?.innerText.startsWith('Serviço'), null, { timeout: 120000 }); await p.locator('#nav-pecas').click(); await k(p, 'peca-estante'); certo((await estado(p)).selecionado === 'estante' && await p.locator('canvas').count() === 1, `${t}: peça do serviço auxiliar`); await layout(p, `${t} serviço auxiliar`);
     await p.locator('#todos').click(); await p.locator('[data-eq=tp-138]').click(); await p.waitForFunction(() => document.getElementById('titulo')?.innerText.startsWith('TP')); await p.locator('#nav-pecas').click(); certo((await estado(p)).selecionado !== 'radiadores', `${t}: volta ao TP`);
     certo(!msgs.length, `${t} console: ${msgs}`); await p.close(); console.log(t, 'concluído'); }
   if (!PARTE || PARTE === 'extra') {
@@ -190,7 +231,7 @@ let GABARITO, DADOS, TRACKER;
         const min = (a, c) => Math.min(...a.map((x) => Math.min(...c.map((y) => x.distanceTo(y))))); return { AB: min(F.A, F.B), BC: min(F.B, F.C), AC: min(F.A, F.C), n: F.A.length, own: ['A', 'B', 'C'].map((f, i) => Math.abs(S2[f][0].z - [-3, 0, 3][i])), ptp: ['A', 'B', 'C'].map((f, i) => Math.min(...F[f].map((q) => Math.hypot(q.z - [-3, 0, 3][i])))) }; });
       console.log('distância mínima entre condutores (m)', JSON.stringify(d)); certo(d.AB > 0.8 && d.BC > 0.8 && d.AC > 0.8, 'fases separadas'); certo(d.own.every((q) => q < 0.05) && d.ptp.every((q) => q < 0.05), 'cada TP na sua fase'); }
     certo(!p.msgs.length, `teclado, console: ${p.msgs}`); await p.close(); }
-  for (const [base, areas, passo] of [['', ['pecas', 'funciona', 'subestacao', 'manutencao', 'placa', 'quiz', 'consulta'], 6], ['trafo/', ['pecas', 'funciona', 'protecoes', 'manutencao', 'placa', 'quiz', 'consulta'], 3], ['tracker/', ['pecas', 'funciona', 'juntas', 'tcu', 'manutencao', 'quiz', 'consulta'], 3]]) { // sem WebGL: aviso e texto utilizável
+  for (const [base, areas, passo] of [['', ['pecas', 'funciona', 'subestacao', 'manutencao', 'placa', 'quiz', 'consulta'], 6], ['trafo/', ['pecas', 'funciona', 'protecoes', 'manutencao', 'placa', 'quiz', 'consulta'], 3], ['tracker/', ['pecas', 'funciona', 'juntas', 'tcu', 'manutencao', 'quiz', 'consulta'], 3], ['vcc/', ['pecas', 'funciona', 'baterias', 'painel', 'manutencao', 'placa', 'quiz', 'consulta'], 3]]) { // sem WebGL: aviso e texto utilizável
     const p = await abrir(b, 390, 844, `${base}inicio`, () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; });
     certo(await p.locator('.aviso3d').isVisible(), 'aviso sem WebGL'); for (const a of areas) { await nav(p, a); certo((await p.locator('#corpo').innerText()).length > 80, `sem WebGL ${base}${a}`); } await nav(p, 'manutencao'); await k(p, 'proc-P3'); await k(p, `tx-${passo}`); certo(!p.msgs.length, `sem WebGL ${base} console: ${p.msgs}`); await p.close(); }
   }

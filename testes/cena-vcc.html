@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste da cena 3D do serviço auxiliar CC</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/addons/"}}</script>
+<style>
+html,body{margin:0;height:100%;font-family:var(--fonte-texto);background:var(--fundo);color:var(--tinta)}
+#cena{position:fixed;inset:0}
+#p{position:fixed;left:8px;bottom:8px;right:8px;max-height:34vh;overflow:auto;background:var(--superficie);border:1px solid var(--linha);border-radius:var(--raio);padding:8px;display:flex;flex-wrap:wrap;gap:6px;z-index:5}
+#p.off{display:none}button,select,input[type=text]{font:inherit;min-height:36px;padding:0 10px;border:1px solid var(--linha-forte);border-radius:6px;background:var(--superficie);color:var(--tinta)}
+label{display:flex;align-items:center;gap:6px}#e{font-family:var(--fonte-mono);font-size:12px;width:100%}
+</style>
+</head>
+<body>
+<div id="cena"></div>
+<div id="p"></div>
+<script type="module">
+import { criarCenaVcc, NOMES } from '../js/cena/vcc/index.js';
+const q = new URLSearchParams(location.search), p = document.getElementById('p');
+if (q.has('limpo')) p.className = 'off';
+window.eventos = [];
+const c = window.cena = criarCenaVcc(document.getElementById('cena'), {
+  aoClicar: (id, t, n) => { eventos.push([id, t, n]); c.selecionar(id); if (id) c.focar(id); }, aoPassar() {}, aoPronto: () => { window.pronto = true; },
+}, { ...(q.has('pr') ? { pixelRatio: +q.get('pr') } : {}), teste: q.has('teste') });
+const b = (t, f) => { const e = document.createElement('button'); e.textContent = t; e.onclick = f; p.append(e); };
+const faixa = (t, a, z, s, v, f) => { const l = document.createElement('label'); l.textContent = t; const i = document.createElement('input'); Object.assign(i, { type: 'range', min: a, max: z, step: s, value: v }); i.oninput = () => f(+i.value); l.append(i); p.append(l); };
+const liga = (t, f, v = false) => { const l = document.createElement('label'); const i = document.createElement('input'); i.type = 'checkbox'; i.checked = v; i.onchange = () => f(i.checked); l.append(i, t); p.append(l); };
+const lista = (t, ops, f) => { const s = document.createElement('select'); s.setAttribute('aria-label', t); s.append(new Option(t, ''), ...ops.map((o) => new Option(o, o))); s.onchange = () => f(s.value || null); p.append(s); };
+for (const m of ['peca', 'funcionamento']) b(m, () => c.irPara(m));
+for (const v of ['externa', 'corte', 'raiox']) b(v, () => c.definirVista(v));
+const PECAS = window.PECAS = Object.keys(NOMES), N60 = Array.from({ length: 60 }, (_, i) => String(i + 1)), ANC = ['total+', 'total-', 'terra', 'tm1f', 'tm1n', ...N60.flatMap((n) => [`e${n}+`, `e${n}-`])], po = { v: null, p: null }, la = { pos: 0.45, neg: 0.45 }, dj = {};
+window.DEFEITOS = ['azinhavre', 'vazamento', 'trinca', 'estufado', 'ferrugem', 'oxidacao', 'emenda', 'poeira', 'canaleta', 'parafuso'];
+lista('peça', PECAS, (v) => { c.selecionar(v); c.focar(v); }); lista('elemento', N60, (v) => c.definirElemento(v === null ? null : +v));
+lista('ponta vermelha', ANC, (v) => { po.v = v; c.definirPontas({ ...po }); }); lista('ponta preta', ANC, (v) => { po.p = v; c.definirPontas({ ...po }); });
+{ const i = document.createElement('input'); i.type = 'text'; i.placeholder = 'visor'; i.size = 8; i.oninput = () => c.definirVisor(i.value || null); p.append(i); }
+lista('inverter disjuntor', ['G1', ...Array.from({ length: 40 }, (_, i) => `A${i + 1}`)], (v) => { if (v) { dj[v] = !c.estado().disj[v]; c.definirDisjuntores({ ...dj }); } });
+lista('defeito', DEFEITOS, (v) => c.definirDefeito(v)); lista('torque', ['macho', 'femea'], (v) => c.definirTorque(v)); lista('sentido', ['carga', 'flutua', 'descarga'], (v) => c.definirSentido(v)); lista('fuga', ['pos', 'neg'], (v) => c.definirPonto(v));
+lista('ponto quente', PECAS, (v) => c.definirPontoQuente(v)); lista('alerta', PECAS, (v) => c.definirAlerta(v));
+faixa('explosão', 0, 1, 0.01, 0, (v) => c.definirExplosao(v)); faixa('tensão', 0, 150, 0.1, 136, (v) => c.definirTensao(v)); faixa('corrente', 0, 100, 0.5, 15, (v) => c.definirCorrente(v));
+faixa('LA1', 0, 1, 0.01, 0.45, (v) => { la.pos = v; c.definirLampadas({ ...la }); }); faixa('LA2', 0, 1, 0.01, 0.45, (v) => { la.neg = v; c.definirLampadas({ ...la }); });
+liga('porta do painel', (v) => c.definirCaixaAberta(v)); liga('contraporta', (v) => c.definirInterior(v)); liga('porta do retificador', (v) => c.definirRetificador(v)); liga('ligado', (v) => c.definirLigado(v), true); liga('rede CA', (v) => c.definirCa(v), true); liga('alarme', (v) => c.definirAlarme(v));
+liga('rótulos', (v) => c.definirRotulos(v)); liga('fluxo', (v) => c.definirFluxo(v)); liga('termovisor', (v) => c.definirTermovisor(v)); liga('girar', (v) => c.definirRotacao(v));
+for (const n of ['ca', 'retificador', 'bateria', 'cargas', 'terra']) liga(n, (v) => c.definirCamadaFluxo({ [n]: v }), true);
+b('reiniciar câmera', () => c.reiniciarCamera()); b('limpar', () => { c.selecionar(null); c.focar(null); });
+const e = document.createElement('div'); e.id = 'e'; p.append(e); setInterval(() => { e.textContent = JSON.stringify(c.estado()); }, 700);
+</script>
+</body>
+</html>

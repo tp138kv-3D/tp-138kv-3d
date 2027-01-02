@@ -20,7 +20,7 @@ const PENDENCIAS = [
   'Referências das seções P5 e P6: são do transformador auxiliar, não do TPI.',
 ];
 /** o = { RESUMO, CONCEITOS, GLOSSARIO, FONTES, LIMITES, PENDENCIAS } */
-export const criarConsulta = ({ RESUMO, CONCEITOS, GLOSSARIO, FONTES, LIMITES, PENDENCIAS, notaFontes }) => (ctx) => {
+export const criarConsulta = ({ RESUMO, CONCEITOS, GLOSSARIO, FONTES, LIMITES, PENDENCIAS, notaFontes, vista = 'raiox' }) => (ctx) => {
   let aba = 'resumo', busca = '';
   const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const telas = {
@@ -35,7 +35,7 @@ export const criarConsulta = ({ RESUMO, CONCEITOS, GLOSSARIO, FONTES, LIMITES, P
     limites: () => [h('dl', { class: 'ficha' }, LIMITES.map(([t, x]) => h('div', {}, h('dt', {}, t), h('dd', {}, x)))), nota('conferir', 'Conferir com o fabricante e a engenharia', h('ul', { class: 'pontos' }, PENDENCIAS.map((p) => h('li', {}, p))))],
   };
   return {
-    barra: { separar: true, caixa: true }, abrir(a) { aba = a; }, entrar() { ctx.palco.mostrar({ vista: 'raiox', rotulos: true }); }, aoClicar(id) { if (id) { ctx.areas.pecas.abrir(id); ctx.ir('pecas'); } },
+    barra: { separar: true, caixa: true }, abrir(a) { aba = a; }, entrar() { ctx.palco.mostrar({ vista, rotulos: true }); }, aoClicar(id) { if (id) { ctx.areas.pecas.abrir(id); ctx.ir('pecas'); } },
     tela: () => ({ titulo: 'Consulta', chave: aba, abas: [['resumo', 'Resumo'], ['glossario', 'Glossário'], ['fontes', 'Fontes'], ['limites', 'Limites']], aba, aoAba: (a) => { aba = a; ctx.atualizar({ topo: true }); }, corpo: telas[aba]() }),
   };
 };
