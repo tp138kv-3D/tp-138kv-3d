@@ -6,7 +6,7 @@ export const EXEMPLOS_MEDICAO = [
   { id: 'total', nome: 'Tensão total do banco', vermelha: 'total+', preta: 'total-', valor: 135.2, visor: '135,2', faixa: [134.8, 137.6], veredito: 'dentro',
     explicacao: 'A faixa é 2,27 V ±1% vezes 60, de 134,8 a 137,6 V. O valor está dentro, mais perto do limite de baixo. A média é 2,253 V por elemento. O total não mostra se um elemento está ruim.' },
   { id: 'elemento', nome: 'Elemento 013', vermelha: 'e13+', preta: 'e13-', valor: 2.259, visor: '2,259', faixa: [2.247, 2.293], veredito: 'dentro',
-    explicacao: 'De 2,247 a 2,293 V, o elemento está dentro da faixa. Use voltímetro com classe de precisão melhor que 0,5%, como pedem as folhas 9 a 11.' },
+    explicacao: 'De 2,247 a 2,293 V, o elemento está dentro da faixa. Use voltímetro com classe de precisão melhor que 0,5%, como pede a folha 10.' },
   { id: 'invertida', nome: 'Elemento 013 com as pontas trocadas', vermelha: 'e13-', preta: 'e13+', valor: -2.259, visor: '−2,259', faixa: [2.247, 2.293], veredito: 'pontas-trocadas',
     explicacao: 'O valor é o mesmo, com sinal negativo. O elemento está bom. A ponta vermelha está no − e a preta está no +. Troque as pontas e meça de novo antes de registrar.' },
   { id: 'pos-terra', nome: 'Positivo para a terra', vermelha: 'total+', preta: 'terra', valor: 60.9, visor: '60,9', faixa: null, veredito: 'sem-criterio',

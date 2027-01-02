@@ -29,7 +29,7 @@ export const criarManutencao = ({ PROCEDIMENTOS, TORQUES, nome, chave, cenaLista
   function prep(p) { return [
     h('dl', { class: 'quadro' }, [['Frequência', p.periodicidade], ['Pessoal', p.pessoal], ['Horas', p.horas], ['Mão de obra', p.hh], ['Tipo', p.tipo], ['Folhas', p.folhas]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))),
     p.obsHoras && nota('conferir', 'Conferir com a engenharia', p.obsHoras),
-    h('h2', {}, 'Objetivo'), h('p', {}, p.objetivo),
+    h('h2', {}, 'Objetivo'), h('p', {}, p.objetivo), p.obsObjetivo && nota('conferir', 'Conferir com a engenharia', p.obsObjetivo),
     h('h2', {}, 'Condições necessárias'), !treinar ? [h('ol', { class: 'pontos' }, p.condicoes.map((x) => h('li', {}, x))), p.obsCondicoes && nota('conferir', 'Conferir com a engenharia', p.obsCondicoes)] : p.energizado ? h('p', {}, p.condicoes[0]) : [h('ol', { class: 'pontos' }, p.condicoes.map((x) => h('li', {}, x))), h('button', { class: 'botao largo', 'data-k': 'treinar', onclick: () => treinar(ctx) }, 'Treinar esta sequência', icone(I.vai))],
     lst('EPI e EPC', p.epi, p.obsEpi), lst('Materiais', p.materiais, p.obsMateriais), lst('Documentação necessária', p.documentos), lst('Documentos de referência', p.referencias, p.obsReferencias),
     lst(`Resumo da atividade (folha ${p.folhaResumo || 3})`, p.resumoFolha3, p.obsResumo), !p.resumoFolha3 && p.obsResumo && nota('conferir', 'Conferir com a engenharia', p.obsResumo)]; }

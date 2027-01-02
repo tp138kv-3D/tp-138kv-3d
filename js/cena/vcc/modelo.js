@@ -21,7 +21,7 @@ const e13 = elemento(13), x = e13.x, y = e13.y, xa = xCol(1), xb = xCol(10), yP 
 // âncoras: [bloco, x, y, z]
 export const ANCORAS = {
   elemento: ['mundo', x + 0.055, y + 0.02, 0.003], valvula: ['mundo', xCol(3), yFil(3), 0.013], polos: ['mundo', xCol(5), yFil(2) - B.yP, 0.03], interligacao: ['mundo', (xCol(6) + xCol(7)) / 2, yP, 0.03], estante: ['mundo', B.x0 + 0.022, yFil(3), -0.01], pes: ['mundo', B.x0 + 0.022, 0.06, 0.005], 'saida-pos': ['mundo', xa, TOPO.cabo, 0.03], 'saida-neg': ['mundo', xb, TOPO.cabo, 0.03], 'placa-banco': ['mundo', B.x1 + 0.014, 1.13, -0.213], ar: ['mundo', AR.x, AR.y + 0.03, AR.z + 0.1], exaustor: ['mundo', EXA.x, EXA.y, EXA.z + 0.06],
-  painel: ['painel', -0.40, 0.62, 0.03], lampadas: ['porta', -0.085, 1.80, 0.045], amperimetro: ['porta', MED.A1.x, MED.A1.y, 0.045], voltimetro: ['porta', MED.V1.x, MED.V1.y, 0.045], sinaleiros: ['porta', -0.115, 1.452, 0.045], 'chave-local': ['porta', 0, 1.325, 0.055], botoes: ['porta', 0.085, 1.192, 0.045], disjuntores: ['painel', -0.22, DJ.y(13), -0.13], retificador: ['ret', -0.27, 0.72, 0.03], supervisao: ['portaR', 0.03, 1.60, 0.05],
+  painel: ['painel', -0.40, 0.62, 0.03], lampadas: ['porta', -0.085, 1.795, 0.045], amperimetro: ['porta', MED.A1.x, MED.A1.y, 0.045], voltimetro: ['porta', MED.V1.x, MED.V1.y, 0.045], sinaleiros: ['porta', -0.115, 1.390, 0.045], 'chave-local': ['porta', 0, 1.279, 0.055], botoes: ['porta', 0.085, 1.167, 0.045], disjuntores: ['painel', -0.22, DJ.y(13), -0.13], retificador: ['ret', -0.27, 0.72, 0.03], supervisao: ['portaR', 0.03, 1.60, 0.05],
   'placas-chumbo': ['ex', -0.075, 0.02, -0.28], inversor: ['painel', -0.245, 1.76, -0.21], barramentos: ['painel', 0, 1.10, -0.20], 'disj-geral': ['painel', 0.235, 1.60, -0.22], shunt: ['painel', 0.035, 1.56, -0.265], iluminacao: ['painel', 0.12, 2.045, -0.08], tomada: ['painel', TM.x, TM.y, -0.28], 'disj-retificador': ['ret', -0.03, 1.15, -0.27], dps: ['ret', -0.085, 0.60, -0.27], ventiladores: ['ret', -0.125, 1.725, -0.28],
 };
 /** âncora usada quando a peça está em foco: fica dentro do quadro de perto */
@@ -40,12 +40,12 @@ export const FOCO = {
   ar: { b: 'mundo', a: [AR.x - 0.52, AR.y - 0.18, AR.z - 0.1], z: [AR.x + 0.46, AR.y + 0.18, AR.z + 0.12], d: [0.30, -0.14, 1], k: 1.25 },
   exaustor: { b: 'mundo', a: [EXA.x - 0.18, EXA.y - 0.18, EXA.z], z: [EXA.x + 0.18, EXA.y + 0.18, EXA.z + 0.06], d: [-0.34, -0.14, 1], k: 1.45 },
   painel: { b: 'painel', a: [-0.47, 0, -0.60], z: [0.47, 2.16, 0.05], d: [-0.42, 0.10, 1], k: 1.05, aberta: { a: [-0.47, 0, -0.60], z: [0.90, 2.16, 0.84], d: [-0.20, 0.13, 1] } },
-  lampadas: { b: 'porta', a: [-0.17, 1.72, 0.02], z: [0.17, 1.835, 0.05], d: [-0.16, 0.06, 1], k: 1.25 },
-  amperimetro: { b: 'porta', a: [MED.A1.x - 0.062, 1.53, 0.02], z: [MED.A1.x + 0.062, 1.678, 0.05], d: [-0.14, 0.06, 1], k: 1.35 },
-  voltimetro: { b: 'porta', a: [MED.V1.x - 0.062, 1.53, 0.02], z: [MED.V1.x + 0.062, 1.678, 0.05], d: [-0.14, 0.06, 1], k: 1.35 },
-  sinaleiros: { b: 'porta', a: [-0.175, 1.39, 0.02], z: [0.175, 1.48, 0.05], d: [-0.16, 0.06, 1], k: 1.25 },
-  'chave-local': { b: 'porta', a: [-0.085, 1.26, 0.02], z: [0.085, 1.36, 0.06], d: [-0.30, 0.16, 1], k: 1.4 },
-  botoes: { b: 'porta', a: [-0.17, 1.12, 0.02], z: [0.17, 1.222, 0.05], d: [-0.18, 0.10, 1], k: 1.25 },
+  lampadas: { b: 'porta', a: [-0.17, 1.765, 0.02], z: [0.17, 1.87, 0.05], d: [-0.16, 0.06, 1], k: 1.25 },
+  amperimetro: { b: 'porta', a: [-0.062, MED.A1.y - 0.060, 0.02], z: [0.062, MED.A1.y + 0.088, 0.05], d: [-0.14, 0.06, 1], k: 1.35 },
+  voltimetro: { b: 'porta', a: [-0.062, MED.V1.y - 0.060, 0.02], z: [0.062, MED.V1.y + 0.088, 0.05], d: [-0.14, 0.06, 1], k: 1.35 },
+  sinaleiros: { b: 'porta', a: [-0.175, 1.365, 0.02], z: [0.175, 1.45, 0.05], d: [-0.16, 0.06, 1], k: 1.25 },
+  'chave-local': { b: 'porta', a: [-0.085, 1.25, 0.02], z: [0.085, 1.352, 0.06], d: [-0.30, 0.16, 1], k: 1.4 },
+  botoes: { b: 'porta', a: [-0.17, 1.142, 0.02], z: [0.17, 1.236, 0.05], d: [-0.18, 0.10, 1], k: 1.25 },
   disjuntores: { b: 'painel', a: [-0.41, 0.585, -0.17], z: [0.41, 1.425, -0.12], d: [-0.10, 0.04, 1], k: 1.05 },
   retificador: { b: 'ret', a: [-0.33, 0, -0.60], z: [0.33, 2.04, 0.05], d: [-0.42, 0.10, 1], k: 1.06, aberta: { a: [-0.33, 0, -0.60], z: [0.62, 2.04, 0.60], d: [-0.12, 0.12, 1] } },
   supervisao: { b: 'portaR', a: [-0.10, 1.505, 0.02], z: [0.16, 1.695, 0.05], d: [-0.22, 0.05, 1], k: 1.25 },

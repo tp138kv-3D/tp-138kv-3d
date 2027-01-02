@@ -206,7 +206,7 @@ export const PENDENCIAS = [
   'Tensão total: o documento diz 136 Vcc e a placa diz 136,2 Vcc. É arredondamento de 2,27 x 60.',
   'Placa do banco: capacidade, tensão de carga, tensão final de descarga e corrente de carga estão ilegíveis na foto. Conferir na placa.',
   'Placa do banco: mês e ano de fabricação e data de instalação estão em branco. A etiqueta do elemento traz fabricação 06/2021.',
-  'Disjuntores 72.A42 a 72.A45: citados no documento (folhas 6 a 8 e 12 a 14) e não identificados nas fotos.',
+  'Disjuntores 72.A42 a 72.A45: citados no documento (folhas 7 e 13) e não identificados nas fotos.',
   '72.A29: aparece como reserva e está ligado na foto. Confirmar no projeto.',
   '72.A22: tem carga identificada e está desligado na foto. Confirmar se é o esperado.',
   '72.A9 a 72.A18: a plaqueta traz "CB" e um número. A leitura como cubículos 01 a 10 deve ser confirmada no esquema.',

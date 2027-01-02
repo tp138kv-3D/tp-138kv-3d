@@ -48,7 +48,7 @@ export const FRENTE = [
   { id: 'liga', nome: 'Botão vermelho, "liga disj. 72.G1 / liga fonte"', peca: 'botoes', oQueMostra: 'Comando de ligar o disjuntor geral.', normal: 'Solto.', obs: 'Não aperte na inspeção. Manobra só com autorização.' },
   { id: 'desliga', nome: 'Botão verde, "desliga disj. 72.G1 / desliga fonte"', peca: 'botoes', oQueMostra: 'Comando de desligar o disjuntor geral.', normal: 'Solto.', obs: 'Pode deixar cargas críticas sem corrente contínua.' },
   { id: 'aviso', nome: 'Placa "Cuidado, risco de choque elétrico"', peca: 'painel', oQueMostra: 'O risco atrás da porta.', normal: 'Presente e legível.', obs: null },
-  { id: 'puxador', nome: 'Puxador com fechadura', peca: 'painel', oQueMostra: 'Se a porta está fechada e trancada.', normal: 'Abre e fecha sem esforço.', obs: 'Se necessário, use desengripante (folhas 6 a 8).' },
+  { id: 'puxador', nome: 'Puxador com fechadura', peca: 'painel', oQueMostra: 'Se a porta está fechada e trancada.', normal: 'Abre e fecha sem esforço.', obs: 'Se necessário, use desengripante (folha 7).' },
 ];
 
 export const INTERIOR = [
@@ -61,6 +61,6 @@ export const INTERIOR = [
   { id: 'shunt', nome: 'Shunt SH1', peca: 'shunt', oQueMostra: 'A corrente, por meio do amperímetro A1.', normal: 'Terminais firmes e sem marca de calor.', obs: 'Não aparece nas fotos. Posição no modelo ilustrativa. O torque não está no documento.' },
   { id: 'luz', nome: 'Iluminação LP1 e LP2, contatos FC1 e FC2', peca: 'iluminacao', oQueMostra: 'A luz interna, que depende da porta.', normal: 'Acende quando a porta abre.', obs: 'Se não acender, a verificação passa por lâmpada, contato e disjuntor 52.A4.' },
   { id: 'tomada', nome: 'Tomada TM1', peca: 'tomada', oQueMostra: 'Tensão alternada de serviço.', normal: '127 VCA.', obs: 'Não aparece nas fotos. Posição no modelo ilustrativa. O documento não dá faixa de tolerância.' },
-  { id: 'canaletas', nome: 'Canaletas', peca: 'painel', oQueMostra: 'O caminho organizado dos cabos.', normal: 'Firmes e com tampa.', obs: 'Solta: ajustar, como pedem as folhas 6 a 8.' },
+  { id: 'canaletas', nome: 'Canaletas', peca: 'painel', oQueMostra: 'O caminho organizado dos cabos.', normal: 'Firmes e com tampa.', obs: 'Solta: ajustar, como pede a folha 7.' },
   { id: 'placa-montagem', nome: 'Placa de montagem laranja', peca: 'painel', oQueMostra: 'A base onde os componentes são fixados.', normal: 'Sem corrosão e sem umidade.', obs: 'A cor laranja é só do fundo do painel. Não indica nível de tensão.' },
 ];
