@@ -1,0 +1,12 @@
+// Ficha técnica didática da PCS, montada com o que consta no documento e nas fotos. Não é cópia de placa.
+const q = (grupo, campo, valor, larg, significado, peca) => ({ grupo, campo, valor, larg, significado, peca });
+const A = 'PCS', B = 'Baixa tensão', T = 'Transformador', M = 'Média tensão', X = 'Auxiliar';
+export const PLACA = [
+  q(A, 'Montagem', 'Skid ao tempo', 6, 'Os três equipamentos vêm montados sobre uma base de aço e trabalham ao ar livre.', 'base'), q(A, 'Partes', 'QGBT + trafo + MT', 6, 'A energia entra pelo QGBT, sobe no transformador e sai pelo painel de média tensão.', 'qgmt'),
+  q(B, 'Entradas', '40', 3, 'Vinte por lado: 1Q1 a 1Q20 e 2Q1 a 2Q20.', 'fusiveis'), q(B, 'Fusíveis', '200 A / 800 V', 5, 'Corrente e tensão máxima do fusível. Troque só por igual. Os 800 V são a classe do fusível, não a leitura do medidor.', 'fusiveis'), q(B, 'Por entrada', '3 fusíveis', 4, 'Um por fase. Ao todo são 120.', 'fusiveis'),
+  q(B, 'Disjuntores', 'Q1 e Q2', 6, 'Um para cada grupo de 20 entradas.', 'disj-bt'), q(B, 'Corrente nominal', '3200 A', 6, 'Corrente que o disjuntor aguenta sem parar. O ajuste da proteção pode ser menor: leia no visor.', 'disj-bt'),
+  q(T, 'Potência', '7000 kVA', 4, 'O mesmo que 7 MVA. É o máximo que o transformador entrega de forma contínua.', 'trafo'), q(T, 'Isolante', 'Óleo', 4, 'O óleo isola e leva o calor. O tipo exato está na placa do equipamento.', 'oleo'), q(T, 'Tensões', 'Ler na placa', 4, 'O documento não informa. Copie da placa do transformador antes de qualquer ensaio.', 'trafo'),
+  q(M, 'Classe', '36 kV', 4, 'Tensão máxima para a qual o painel foi feito. A tensão de trabalho é menor.', 'qgmt'), q(M, 'Isolação', 'Gás SF6', 4, 'Gás dentro de uma cuba selada. O manômetro mostra se há gás suficiente.', 'gas'), q(M, 'Funções', 'MV1, central, MV2', 4, 'Disjuntor, seccionadora e disjuntor. No documento aparecem como V1, L e V2.', 'central'),
+  q(M, 'Gás a 20 °C', 'Pe 0,4 bar', 6, 'Pressão de referência lida no mostrador, a 20 °C. O que vale no dia a dia é a cor da faixa.', 'gas'), q(M, 'Mínimos P1 e P2', '0,2 bar', 6, 'Limites escritos ao lado do mostrador. Confira a função de cada um no manual do painel.', 'gas'),
+  q(X, 'Transformador T1', '20 kVA', 4, 'A seco. Alimenta o que a própria PCS consome.', 'trafo-aux'), q(X, 'Tensão auxiliar', '220 V', 4, 'Referência das tomadas e da saída do nobreak (folha 51).', 'nobreak'), q(X, 'Torque dos terminais', '8 Nm', 4, 'Primário H2-H1 e secundário X2-X1 (folha 36).', 'trafo-aux'),
+];

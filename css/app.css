@@ -235,3 +235,8 @@ figure { margin: 14px 0; } figcaption { font-size: var(--t-1); color: var(--tint
 @media (max-width: 599px) { .tecla[data-b=girar] { display: none; } .seg button { padding: 0 9px; } .eqs-grade { gap: 14px; } }
 @media (forced-colors: active) { .seg [aria-pressed=true], .tecla[aria-pressed=true], .chave.on i { forced-color-adjust: none; } }
 @media (max-width: 380px) { .seg button, .tecla { min-width: 40px; padding: 0 6px; font-size: .8125rem; } #barra { padding: 0 4px; } }
+
+/* PCS em skid */
+.p-entradas { color: #c25a00; } .p-bt { color: #d0261a; } .p-mt { color: #7a35bd; } .p-aux { color: #1c7f47; } .camadas .off:is(.p-entradas, .p-bt, .p-mt, .p-aux) { color: var(--linha); }
+.grade-ent { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0 0 14px; } .grade-ent button { min-height: 46px; padding: 4px 2px; border: 1px solid var(--linha-forte); border-radius: var(--raio-p); background: var(--superficie); color: inherit; font: inherit; font-size: .9375rem; font-weight: 600; cursor: pointer; }
+.confere { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; } .confere li { display: flex; gap: 10px; align-items: center; color: var(--tinta-2); } .confere li.ok { font-weight: 600; color: var(--seguro); } .confere .icone { flex: none; width: 20px; height: 20px; }

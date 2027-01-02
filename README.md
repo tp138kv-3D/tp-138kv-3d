@@ -10,11 +10,13 @@ Sistema de estudo em 3D dos equipamentos da subestação, para equipes de campo 
 
 **Serviço auxiliar CC** (banco de 60 baterias, painel e retificador de 125 Vcc): 31 peças, simulação de falta de energia e de fuga à terra, treino de medição com multímetro, painel com 40 disjuntores, três procedimentos, placa, quiz e consulta.
 
+**PCS em skid** (QGBT, transformador de 7 MVA e painel de média tensão): 44 peças, um dia de geração, simulação de defeitos, QGBT com 40 entradas, treino de manobra e aterramento, doze procedimentos, placa, quiz e consulta.
+
 ## Organização
 
 - `js/casca.js`: menu, painel e modelo 3D, comuns a todos
-- `js/tp.js`, `js/trafo.js`, `js/tracker.js` e `js/vcc.js`: áreas de cada equipamento
-- `js/cena`: 3D; `js/dados`: conteúdo; `js/ui`: telas. O transformador, o tracker e o serviço auxiliar CC ficam nas subpastas `trafo`, `tracker` e `vcc`
+- `js/tp.js`, `js/trafo.js`, `js/tracker.js`, `js/vcc.js` e `js/pcs.js`: áreas de cada equipamento
+- `js/cena`: 3D; `js/dados`: conteúdo; `js/ui`: telas. Os outros equipamentos ficam nas subpastas `trafo`, `tracker`, `vcc` e `pcs`
 - Equipamento novo: um item em `js/dados/equipamentos.js` e um módulo em `js/app.js`
 
 ## Usar
